@@ -1,1 +1,36 @@
-{"background_color":"#f4f6fb","description":"가족이 함께 쓰는 앱 모음 — 게임, 생활, 교육, 업무, 도구","display":"standalone","icons":[{"purpose":"any","sizes":"192x192","src":"icons/icon-192.png","type":"image/png"},{"purpose":"any","sizes":"512x512","src":"icons/icon-512.png","type":"image/png"},{"purpose":"maskable","sizes":"512x512","src":"icons/icon-maskable-512.png","type":"image/png"}],"lang":"ko","name":"우리 가족 앱","scope":".","short_name":"가족 앱","start_url":".","theme_color":"#1d4ed8"}
+{
+  "background_color": "#f4f6fb",
+  "description": "가족이 함께 쓰는 앱 모음 — 게임, 생활, 교육, 업무, 도구",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icons/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icons/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icons/icon-maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "lang": "ko",
+  "name": "우리 가족 앱",
+  "scope": ".",
+  "short_name": "가족 앱",
+  "start_url": ".",
+  "theme_color": "#1d4ed8",
+  "id": ".",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ]
+}

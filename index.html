@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1d4ed8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="가족 앱">
 <title>우리 가족 앱</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -24,14 +28,29 @@
   }
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif;background:var(--bg);color:var(--text);font-size:18px;line-height:1.5}
-header{padding:28px 20px 10px;max-width:1100px;margin:0 auto}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif;background:var(--bg);color:var(--text);font-size:18px;line-height:1.5;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button,a,input{-webkit-tap-highlight-color:transparent}
+#updateBar{max-width:1200px;margin:0 auto;padding:14px 20px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#updateBtn{background:var(--card);color:var(--text);border:2px solid var(--border);border-radius:12px;
+  padding:12px 18px;font-size:17px;font-weight:700;cursor:pointer;min-height:52px}
+#updateBtn:disabled{opacity:.55}
+#versionLabel{color:var(--muted);font-size:16px;font-weight:600}
+#updateStatus{color:var(--muted);font-size:16px}
+#updateBanner{display:none;max-width:1200px;margin:12px auto 0;padding:0 20px}
+#updateBanner .inner{background:var(--ok-bg);color:var(--ok-text);border-radius:14px;padding:14px 16px;
+  display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-weight:700;font-size:17px}
+#applyUpdateBtn{background:var(--accent);color:var(--accent-text);border:0;border-radius:12px;
+  padding:12px 18px;font-size:17px;font-weight:700;cursor:pointer;min-height:52px}
+header{padding:20px 20px 10px;max-width:1200px;margin:0 auto}
 h1{font-size:34px;margin:0 0 4px}
 .sub{color:var(--muted);margin:0 0 16px;font-size:18px}
 #installBtn{display:none;background:var(--accent);color:var(--accent-text);border:0;border-radius:14px;
   padding:16px 22px;font-size:19px;font-weight:700;cursor:pointer;min-height:56px}
 #iosHint{display:none;background:var(--warn-bg);color:var(--warn-text);border-radius:14px;padding:14px 16px;margin-top:12px;font-size:17px}
-main{max-width:1100px;margin:0 auto;padding:10px 20px 40px}
+main{max-width:1200px;margin:0 auto;padding:10px 20px 40px}
 #search{width:100%;padding:16px 18px;font-size:19px;border:2px solid var(--border);border-radius:14px;
   background:var(--card);color:var(--text);min-height:58px}
 .filters{margin:16px 0 4px}
@@ -41,7 +60,7 @@ main{max-width:1100px;margin:0 auto;padding:10px 20px 40px}
   padding:12px 20px;font-size:18px;font-weight:600;cursor:pointer;min-height:52px}
 .chip[aria-pressed="true"]{background:var(--chip-on);color:var(--accent-text);border-color:var(--chip-on)}
 #count{color:var(--muted);margin:18px 0 10px;font-size:17px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .card{background:var(--card);border:2px solid var(--border);border-radius:20px;padding:20px;cursor:pointer;
   box-shadow:var(--shadow);text-align:left;color:var(--text);font:inherit;width:100%}
 .card:active{transform:scale(.99)}
@@ -68,7 +87,7 @@ dialog p{font-size:18px}
 .nolink{background:var(--warn-bg);color:var(--warn-text);border-radius:14px;padding:16px;text-align:center;font-weight:700;font-size:18px}
 #closeBtn{margin-top:14px;width:100%;padding:16px;font-size:18px;font-weight:700;border-radius:14px;
   border:2px solid var(--border);background:transparent;color:var(--text);cursor:pointer;min-height:56px}
-footer{max-width:1100px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:15px}
+footer{max-width:1200px;margin:0 auto;padding:0 20px calc(36px + env(safe-area-inset-bottom));color:var(--muted);font-size:15px}
 #pinGate{max-width:420px;margin:8vh auto;padding:32px 26px;background:var(--card);border:2px solid var(--border);
   border-radius:24px;box-shadow:var(--shadow);text-align:center}
 #pinGate .lock{font-size:56px}
@@ -85,12 +104,20 @@ footer{max-width:1100px;margin:0 auto;padding:0 20px 36px;color:var(--muted);fon
 #pinError{color:#dc2626;font-weight:700;min-height:28px;margin:12px 0 0}
 .remember{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:14px;font-size:17px;cursor:pointer}
 .remember input{width:22px;height:22px;accent-color:var(--accent)}
-@media (max-width:520px){h1{font-size:29px}.grid{grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:1024px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:700px){h1{font-size:29px}.grid{grid-template-columns:repeat(2,1fr);gap:12px}
   .card{padding:16px}.card .icon{font-size:40px;width:60px;height:60px}.card h2{font-size:20px}}
 @media (max-width:380px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+<div id="updateBar">
+  <button id="updateBtn" type="button">🔄 업데이트 확인</button>
+  <span id="versionLabel"></span>
+  <span id="updateStatus" role="status"></span>
+</div>
+<div id="updateBanner"><div class="inner"><span>새 버전이 있어요.</span>
+  <button id="applyUpdateBtn" type="button">지금 업데이트</button></div></div>
 <section id="pinGate" hidden>
   <div class="lock">🔒</div>
   <h2>우리 가족 앱</h2>
@@ -301,7 +328,77 @@ const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 if (isIOS && !standalone) $("iosHint").style.display = "block";
 
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+// ---- 업데이트: 자동 확인 + 업데이트 버튼 ----
+const APP_VERSION = "v1.1";
+$("versionLabel").textContent = "버전 " + APP_VERSION;
+let swRegistration = null, reloadingForUpdate = false;
+function setUpdateStatus(msg){ $("updateStatus").textContent = msg; }
+function showUpdateBanner(){ $("updateBanner").style.display = "block"; }
+function applyUpdate(){
+  const waiting = swRegistration && swRegistration.waiting;
+  if (waiting){
+    setUpdateStatus("업데이트 적용 중…");
+    waiting.postMessage({ type: "SKIP_WAITING" });
+  } else {
+    location.reload();
+  }
+}
+$("applyUpdateBtn").addEventListener("click", applyUpdate);
+async function checkForUpdate(manual){
+  if (!swRegistration){
+    if (manual) setUpdateStatus("이 브라우저에서는 자동 업데이트를 쓸 수 없어요.");
+    return;
+  }
+  if (manual){ $("updateBtn").disabled = true; setUpdateStatus("확인 중…"); }
+  try {
+    await swRegistration.update();
+    // 설치 중인 새 버전이 있으면 끝날 때까지 기다린다
+    const installing = swRegistration.installing;
+    if (installing){
+      await new Promise(resolve => {
+        const done = () => { if (installing.state === "installed" || installing.state === "redundant") resolve(); };
+        installing.addEventListener("statechange", done); done();
+        setTimeout(resolve, 15000);
+      });
+    }
+    if (swRegistration.waiting){
+      showUpdateBanner();
+      if (manual) applyUpdate();
+      else setUpdateStatus("새 버전이 있어요. 위 버튼으로 업데이트하세요.");
+    } else if (manual){
+      setUpdateStatus("최신 버전입니다 (" + APP_VERSION + ")");
+    }
+  } catch {
+    if (manual) setUpdateStatus("확인하지 못했어요. 인터넷 연결을 확인해 주세요.");
+  } finally { $("updateBtn").disabled = false; }
+}
+$("updateBtn").addEventListener("click", () => checkForUpdate(true));
+if ("serviceWorker" in navigator){
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (reloadingForUpdate) return;
+    reloadingForUpdate = true;
+    location.reload();
+  });
+  navigator.serviceWorker.register("sw.js").then(reg => {
+    swRegistration = reg;
+    if (reg.waiting && navigator.serviceWorker.controller) showUpdateBanner();
+    reg.addEventListener("updatefound", () => {
+      const nw = reg.installing;
+      if (!nw) return;
+      nw.addEventListener("statechange", () => {
+        if (nw.state === "installed" && navigator.serviceWorker.controller){
+          showUpdateBanner();
+          setUpdateStatus("새 버전이 있어요. 위 버튼으로 업데이트하세요.");
+        }
+      });
+    });
+    checkForUpdate(false);
+  }).catch(()=>{});
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") checkForUpdate(false);
+  });
+  setInterval(() => checkForUpdate(false), 60 * 60 * 1000);
+}
 </script>
 </body>
 </html>
