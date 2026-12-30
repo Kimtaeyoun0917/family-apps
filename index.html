@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d4ed8">
+<title>우리 가족 앱</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --text:#111827; --muted:#4b5563;
+  --border:#d1d5db; --accent:#1d4ed8; --accent-text:#ffffff;
+  --chip:#e5e7eb; --chip-on:#1d4ed8; --warn-bg:#fef3c7; --warn-text:#92400e;
+  --ok-bg:#dcfce7; --ok-text:#166534; --shadow:0 2px 10px rgba(0,0,0,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#cbd5e1;
+    --border:#475569; --accent:#60a5fa; --accent-text:#0b1220;
+    --chip:#334155; --chip-on:#60a5fa; --warn-bg:#78350f; --warn-text:#fde68a;
+    --ok-bg:#14532d; --ok-text:#bbf7d0; --shadow:0 2px 10px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif;background:var(--bg);color:var(--text);font-size:18px;line-height:1.5}
+header{padding:28px 20px 10px;max-width:1100px;margin:0 auto}
+h1{font-size:34px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 16px;font-size:18px}
+#installBtn{display:none;background:var(--accent);color:var(--accent-text);border:0;border-radius:14px;
+  padding:16px 22px;font-size:19px;font-weight:700;cursor:pointer;min-height:56px}
+#iosHint{display:none;background:var(--warn-bg);color:var(--warn-text);border-radius:14px;padding:14px 16px;margin-top:12px;font-size:17px}
+main{max-width:1100px;margin:0 auto;padding:10px 20px 40px}
+#search{width:100%;padding:16px 18px;font-size:19px;border:2px solid var(--border);border-radius:14px;
+  background:var(--card);color:var(--text);min-height:58px}
+.filters{margin:16px 0 4px}
+.filters .label{font-weight:700;margin:10px 0 8px;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{border:2px solid var(--border);background:var(--chip);color:var(--text);border-radius:999px;
+  padding:12px 20px;font-size:18px;font-weight:600;cursor:pointer;min-height:52px}
+.chip[aria-pressed="true"]{background:var(--chip-on);color:var(--accent-text);border-color:var(--chip-on)}
+#count{color:var(--muted);margin:18px 0 10px;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.card{background:var(--card);border:2px solid var(--border);border-radius:20px;padding:20px;cursor:pointer;
+  box-shadow:var(--shadow);text-align:left;color:var(--text);font:inherit;width:100%}
+.card:active{transform:scale(.99)}
+.card .icon{font-size:52px;line-height:1;width:76px;height:76px;display:flex;align-items:center;justify-content:center;
+  border-radius:18px;margin-bottom:14px}
+.card h2{font-size:23px;margin:0 0 6px}
+.card p{margin:0 0 12px;color:var(--muted);font-size:17px}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badge{background:var(--chip);border-radius:999px;padding:5px 12px;font-size:15px;font-weight:600}
+.badge.warn{background:var(--warn-bg);color:var(--warn-text)}
+.badge.ok{background:var(--ok-bg);color:var(--ok-text)}
+.empty{padding:40px 10px;text-align:center;color:var(--muted);font-size:19px}
+dialog{border:0;border-radius:22px;background:var(--card);color:var(--text);max-width:min(560px,92vw);
+  width:560px;padding:28px;box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog .icon{font-size:56px;width:84px;height:84px;display:flex;align-items:center;justify-content:center;border-radius:20px;margin-bottom:14px}
+dialog h2{font-size:28px;margin:0 0 8px}
+dialog p{font-size:18px}
+.meta{color:var(--muted);font-size:17px;margin:14px 0}
+.links{display:flex;flex-direction:column;gap:12px;margin-top:20px}
+.links a{display:block;text-align:center;text-decoration:none;border-radius:14px;padding:17px 18px;
+  font-size:19px;font-weight:700;min-height:58px;background:var(--chip);color:var(--text);border:2px solid var(--border)}
+.links a.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.nolink{background:var(--warn-bg);color:var(--warn-text);border-radius:14px;padding:16px;text-align:center;font-weight:700;font-size:18px}
+#closeBtn{margin-top:14px;width:100%;padding:16px;font-size:18px;font-weight:700;border-radius:14px;
+  border:2px solid var(--border);background:transparent;color:var(--text);cursor:pointer;min-height:56px}
+footer{max-width:1100px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:15px}
+#pinGate{max-width:420px;margin:8vh auto;padding:32px 26px;background:var(--card);border:2px solid var(--border);
+  border-radius:24px;box-shadow:var(--shadow);text-align:center}
+#pinGate .lock{font-size:56px}
+#pinGate h2{font-size:27px;margin:10px 0 6px}
+#pinGate p{color:var(--muted);margin:0 0 18px}
+#pinInput{width:100%;text-align:center;font-size:30px;letter-spacing:8px;padding:16px;border:2px solid var(--border);
+  border-radius:14px;background:var(--bg);color:var(--text);min-height:66px}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.keypad button{padding:18px 0;font-size:26px;font-weight:700;border-radius:14px;border:2px solid var(--border);
+  background:var(--chip);color:var(--text);cursor:pointer;min-height:68px}
+#pinBtn{width:100%;margin-top:16px;padding:18px;font-size:21px;font-weight:700;border:0;border-radius:14px;
+  background:var(--accent);color:var(--accent-text);cursor:pointer;min-height:62px}
+#pinBtn:disabled{opacity:.55}
+#pinError{color:#dc2626;font-weight:700;min-height:28px;margin:12px 0 0}
+.remember{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:14px;font-size:17px;cursor:pointer}
+.remember input{width:22px;height:22px;accent-color:var(--accent)}
+@media (max-width:520px){h1{font-size:29px}.grid{grid-template-columns:1fr 1fr;gap:12px}
+  .card{padding:16px}.card .icon{font-size:40px;width:60px;height:60px}.card h2{font-size:20px}}
+@media (max-width:380px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<section id="pinGate" hidden>
+  <div class="lock">🔒</div>
+  <h2>우리 가족 앱</h2>
+  <p>가족 PIN을 입력하세요</p>
+  <input id="pinInput" type="password" inputmode="numeric" autocomplete="current-password"
+         placeholder="PIN" aria-label="PIN 입력">
+  <div class="keypad" id="keypad"></div>
+  <label class="remember"><input type="checkbox" id="rememberPin"> 이 기기에서 PIN 기억하기</label>
+  <button id="pinBtn" type="button">열기</button>
+  <p id="pinError" role="alert"></p>
+</section>
+<div id="appRoot" hidden>
+<header>
+  <h1 id="platformName">우리 가족 앱</h1>
+  <p class="sub" id="platformSub">가족이 함께 쓰는 앱 모음</p>
+  <button id="installBtn" type="button">📲 이 앱 모음을 홈 화면에 설치하기</button>
+  <div id="iosHint">아이폰·아이패드에서는 Safari 아래쪽 <b>공유 버튼</b>을 누른 뒤 <b>“홈 화면에 추가”</b>를 선택하면 앱처럼 설치됩니다.</div>
+</header>
+<main>
+  <input id="search" type="search" placeholder="🔍 앱 이름으로 찾기" aria-label="앱 검색">
+  <div class="filters">
+    <div class="label">분류</div>
+    <div class="chips" id="catChips"></div>
+    <div class="label">기기</div>
+    <div class="chips" id="devChips"></div>
+  </div>
+  <p id="count" role="status"></p>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>찾는 앱이 없어요. 다른 단어로 검색해 보세요.</div>
+</main>
+<footer>카드를 누르면 설명과 다운로드·열기 버튼이 나옵니다. 윈도우 프로그램은 받은 파일을 실행하세요. (처음 실행할 때 파란 경고창이 나오면 “추가 정보 → 실행”을 누르면 됩니다.)</footer>
+</div>
+
+<dialog id="detail" aria-labelledby="dName">
+  <div class="icon" id="dIcon"></div>
+  <h2 id="dName"></h2>
+  <div class="badges" id="dBadges"></div>
+  <p id="dDesc"></p>
+  <p class="meta" id="dMeta"></p>
+  <div class="links" id="dLinks"></div>
+  <button id="closeBtn" type="button">닫기</button>
+</dialog>
+
+<script>
+"use strict";
+// PIN 게이트: 배포본에는 암호화된 apps.enc.json만 올린다 (tools/encrypt.mjs로 생성).
+// PIN으로 키를 만들어(PBKDF2) 목록을 복호화하므로, PIN 없이는 소스에서도 목록이 보이지 않는다.
+// 로컬 개발용으로 apps.enc.json이 없으면 평문 apps.json을 읽는다 — 배포 시 apps.json은 올리지 않는다.
+const CATEGORIES = ["전체","게임","생활","교육","업무","도구"];
+const DEVICES = ["전체","안드로이드","윈도우","웹·PWA"];
+let apps = [], cat = "전체", dev = "전체", query = "";
+
+const $ = id => document.getElementById(id);
+
+function makeChips(el, items, get, set){
+  items.forEach(name => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = name;
+    b.setAttribute("aria-pressed", String(get() === name));
+    b.addEventListener("click", () => {
+      set(name);
+      [...el.children].forEach(c => c.setAttribute("aria-pressed", String(c.textContent === name)));
+      render();
+    });
+    el.appendChild(b);
+  });
+}
+makeChips($("catChips"), CATEGORIES, () => cat, v => cat = v);
+makeChips($("devChips"), DEVICES, () => dev, v => dev = v);
+$("search").addEventListener("input", e => { query = e.target.value.trim().toLowerCase(); render(); });
+
+function statusBadge(app){
+  if (!app.status) return "";
+  const cls = app.status === "사용 가능" ? "badge ok" : "badge warn";
+  return `<span class="${cls}">${app.status}</span>`;
+}
+function badges(app){
+  return `<span class="badge">${app.category}</span>` +
+    app.devices.map(d => `<span class="badge">${d}</span>`).join("") + statusBadge(app);
+}
+function filtered(){
+  return apps.filter(a =>
+    (cat === "전체" || a.category === cat) &&
+    (dev === "전체" || a.devices.includes(dev)) &&
+    (!query || (a.name + " " + a.short + " " + a.description).toLowerCase().includes(query)));
+}
+function render(){
+  const list = filtered(), grid = $("grid");
+  grid.innerHTML = "";
+  $("count").textContent = `앱 ${list.length}개`;
+  $("empty").hidden = list.length > 0;
+  list.forEach(app => {
+    const card = document.createElement("button");
+    card.type = "button"; card.className = "card"; card.dataset.id = app.id;
+    card.innerHTML = `<div class="icon" style="background:${app.color}22">${app.icon}</div>
+      <h2>${app.name}</h2><p>${app.short}</p><div class="badges">${badges(app)}</div>`;
+    card.addEventListener("click", () => openDetail(app));
+    grid.appendChild(card);
+  });
+}
+function openDetail(app){
+  $("dIcon").textContent = app.icon;
+  $("dIcon").style.background = app.color + "22";
+  $("dName").textContent = app.name;
+  $("dBadges").innerHTML = badges(app);
+  $("dDesc").textContent = app.description;
+  $("dMeta").textContent = `버전: ${app.version || "-"} · 상태: ${app.status || "-"}`;
+  const links = $("dLinks"); links.innerHTML = "";
+  if (app.links && app.links.length){
+    app.links.forEach(l => {
+      const a = document.createElement("a");
+      a.href = l.url; a.target = "_blank"; a.rel = "noopener";
+      a.textContent = l.label; if (l.primary) a.className = "primary";
+      links.appendChild(a);
+    });
+  } else {
+    links.innerHTML = `<div class="nolink">아직 준비 중이에요. 조금만 기다려 주세요.</div>`;
+  }
+  $("detail").showModal();
+}
+$("closeBtn").addEventListener("click", () => $("detail").close());
+$("detail").addEventListener("click", e => { if (e.target === $("detail")) $("detail").close(); });
+
+function showApps(data){
+  if (data.platform){
+    $("platformName").textContent = data.platform.name;
+    $("platformSub").textContent = data.platform.subtitle;
+    document.title = data.platform.name;
+  }
+  apps = data.apps || [];
+  $("pinGate").hidden = true;
+  $("appRoot").hidden = false;
+  render();
+}
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function decryptApps(enc, pin){
+  const base = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: unb64(enc.salt), iterations: enc.iterations, hash: "SHA-256" },
+    base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  const plain = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: unb64(enc.iv) }, key, unb64(enc.data));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+let encData = null;
+async function tryPin(pin, { silent = false } = {}){
+  if (!pin) return false;
+  $("pinBtn").disabled = true;
+  try {
+    const data = await decryptApps(encData, pin);
+    if ($("rememberPin").checked) localStorage.setItem("familyPin", pin);
+    showApps(data);
+    return true;
+  } catch {
+    if (!silent) $("pinError").textContent = "PIN이 틀렸어요. 다시 입력해 주세요.";
+    $("pinInput").value = "";
+    return false;
+  } finally { $("pinBtn").disabled = false; }
+}
+function setupPinGate(){
+  $("pinGate").hidden = false;
+  const pad = $("keypad");
+  ["1","2","3","4","5","6","7","8","9","지우기","0","⌫"].forEach(k => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = k;
+    b.addEventListener("click", () => {
+      const input = $("pinInput");
+      if (k === "지우기") input.value = "";
+      else if (k === "⌫") input.value = input.value.slice(0, -1);
+      else input.value += k;
+      $("pinError").textContent = "";
+    });
+    pad.appendChild(b);
+  });
+  $("pinBtn").addEventListener("click", () => tryPin($("pinInput").value));
+  $("pinInput").addEventListener("keydown", e => {
+    if (e.key === "Enter") tryPin($("pinInput").value);
+  });
+  const saved = localStorage.getItem("familyPin");
+  if (saved){ $("rememberPin").checked = true; tryPin(saved, { silent: true }); }
+}
+fetch("apps.enc.json")
+  .then(r => { if (!r.ok) throw new Error("no-enc"); return r.json(); })
+  .then(enc => { encData = enc; setupPinGate(); })
+  .catch(() => fetch("apps.json") // 로컬 개발 모드 (배포본에는 apps.json 없음)
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(showApps)
+    .catch(() => {
+      $("appRoot").hidden = false;
+      $("count").textContent = "앱 목록을 불러오지 못했어요. 새로고침해 주세요.";
+    }));
+
+// 설치 버튼 (안드로이드·윈도우 크롬/엣지)
+let deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault(); deferredPrompt = e; $("installBtn").style.display = "inline-block";
+});
+$("installBtn").addEventListener("click", async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null; $("installBtn").style.display = "none";
+});
+window.addEventListener("appinstalled", () => { $("installBtn").style.display = "none"; });
+// iOS는 설치 프롬프트가 없어 안내 문구를 보여준다 (이미 홈 화면 앱이면 숨김)
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+if (isIOS && !standalone) $("iosHint").style.display = "block";
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
