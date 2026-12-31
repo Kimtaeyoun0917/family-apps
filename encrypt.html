@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>가족 앱 목록 암호화 (임시 도구)</title>
+<style>
+  body{font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;max-width:640px;margin:32px auto;padding:0 16px;line-height:1.55;color:#141a2b}
+  h1{font-size:1.3rem}
+  label{display:block;margin:14px 0 6px;font-weight:700;font-size:.92rem}
+  input[type=password]{width:100%;padding:12px;font-size:1.05rem;border:1.5px solid #cfd6e4;border-radius:12px}
+  input[type=file]{font-size:.92rem}
+  button{margin-top:16px;padding:13px 18px;font-size:1rem;font-weight:800;border:0;border-radius:12px;background:#4f46e5;color:#fff;min-height:48px}
+  button:disabled{opacity:.55}
+  pre{background:#f1f3f9;border-radius:12px;padding:12px;white-space:pre-wrap;word-break:break-word;font-size:.9rem}
+  .note{color:#5b6478;font-size:.86rem}
+</style>
+</head>
+<body>
+<h1>가족 앱 목록 암호화 (임시 도구)</h1>
+<p class="note">이 페이지는 고른 파일과 PIN을 서버로 보내지 않습니다. 모든 계산은 브라우저 안에서만 이뤄지며, 암호문 파일(<code>apps.enc.json</code>)만 내려받습니다. 배포 확인 후 이 페이지는 저장소에서 삭제됩니다.</p>
+
+<label for="file">1. 평문 apps.json 고르기</label>
+<input id="file" type="file" accept=".json,application/json">
+<div id="fileInfo" class="note"></div>
+
+<label for="pin">2. 가족 PIN 입력</label>
+<input id="pin" type="password" autocomplete="off" spellcheck="false" aria-label="가족 PIN">
+
+<button id="go" type="button">암호화하고 apps.enc.json 내려받기</button>
+<pre id="out" role="status">대기 중…</pre>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const b64 = buf => { const b = new Uint8Array(buf); let s = ""; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s); };
+$("file").addEventListener("change", async () => {
+  const f = $("file").files[0];
+  if (!f){ $("fileInfo").textContent = ""; return; }
+  try {
+    const d = JSON.parse(await f.text());
+    $("fileInfo").textContent = `선택한 파일: ${f.name} · 앱 ${(d.apps || []).length}개 · ${f.size} bytes`;
+  } catch { $("fileInfo").textContent = "JSON을 읽지 못했어요."; }
+});
+$("go").addEventListener("click", async () => {
+  const out = $("out"), go = $("go");
+  const f = $("file").files[0];
+  const pinEl = $("pin");
+  const pin = pinEl.value;
+  if (!f){ out.textContent = "먼저 apps.json 파일을 고르세요."; return; }
+  if (!pin){ out.textContent = "PIN을 입력하세요."; return; }
+  go.disabled = true;
+  try {
+    out.textContent = "암호화 중… (PBKDF2 310,000회, 잠시 걸립니다)";
+    const data = JSON.parse(await f.text());
+    const count = (data.apps || []).length;
+    if (!count) throw new Error("앱 목록이 비어 있음");
+    const plain = new TextEncoder().encode(JSON.stringify(data));
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey(
+      {name:"PBKDF2", salt, iterations:310000, hash:"SHA-256"},
+      base, {name:"AES-GCM", length:256}, false, ["encrypt", "decrypt"]);
+    const ct = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, plain));
+    const enc = {v:1, kdf:"PBKDF2-SHA256", iterations:310000, salt:b64(salt), iv:b64(iv), data:b64(ct)};
+    // 왕복 복호화 확인 (같은 키로 바로 확인 — 값은 화면에 쓰지 않음)
+    const back = new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM", iv}, key, ct));
+    const backData = JSON.parse(new TextDecoder().decode(back));
+    const ok = (backData.apps || []).length === count;
+    if (!ok) throw new Error("왕복 복호화 확인 실패");
+    const cats = {};
+    backData.apps.forEach(a => { cats[a.category] = (cats[a.category] || 0) + 1; });
+    const blob = new Blob([JSON.stringify(enc)], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "apps.enc.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    pinEl.value = "";
+    out.textContent = "완료 ✅\n앱 " + count + "개 · " + blob.size + " bytes · 왕복 복호화 확인됨\n분류: " +
+      Object.entries(cats).map(([k, v]) => k + " " + v).join(", ") + "\napps.enc.json 파일을 내려받았습니다.";
+  } catch (e) {
+    out.textContent = "오류: " + (e && e.message ? e.message : e);
+  } finally { go.disabled = false; }
+});
+</script>
+</body>
+</html>
