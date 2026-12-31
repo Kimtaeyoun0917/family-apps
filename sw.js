@@ -1,7 +1,7 @@
 // 오프라인 캐시: 앱 껍데기를 캐시하고, 목록(apps.enc.json)은 네트워크 우선으로 받되
 // 오프라인이면 캐시된 암호문을 쓴다 (복호화는 PIN 입력 시 기기 안에서만 이뤄진다).
 // 다운로드 링크 자체는 온라인이 필요하다.
-const CACHE = "family-platform-v3"; // 앱 버전 v1.1
+const CACHE = "family-platform-v4"; // 앱 버전 v2.0
 const ASSETS = [
   "./",
   "index.html",

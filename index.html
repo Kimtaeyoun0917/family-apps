@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1d4ed8">
+<meta name="theme-color" content="#4f46e5">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -14,276 +14,829 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>
 :root{
-  --bg:#f4f6fb; --card:#ffffff; --text:#111827; --muted:#4b5563;
-  --border:#d1d5db; --accent:#1d4ed8; --accent-text:#ffffff;
-  --chip:#e5e7eb; --chip-on:#1d4ed8; --warn-bg:#fef3c7; --warn-text:#92400e;
-  --ok-bg:#dcfce7; --ok-text:#166534; --shadow:0 2px 10px rgba(0,0,0,.08);
+  --bg:#f5f6fb; --bg-top:#eef1ff;
+  --card:#ffffff; --card-2:#f8f9fc; --text:#141a2b; --muted:#5b6478;
+  --border:#e4e8f1; --border-strong:#cfd6e4;
+  --accent:#4f46e5; --accent-2:#6366f1; --accent-soft:#eef1ff; --accent-text:#ffffff;
+  --chip:#eef1f7; --chip-text:#374151; --chip-on:#4f46e5; --chip-on-text:#ffffff;
+  --ok-bg:#dcfce7; --ok-text:#166534;
+  --warn-bg:#fef3c7; --warn-text:#92400e;
+  --neutral-bg:#e8ebf1; --neutral-text:#475569;
+  --danger:#dc2626;
+  --shadow:0 1px 2px rgba(16,24,40,.05), 0 8px 22px rgba(16,24,40,.07);
+  --shadow-hover:0 2px 4px rgba(16,24,40,.07), 0 16px 34px rgba(16,24,40,.12);
+  --radius:20px;
+  --safe-t:env(safe-area-inset-top); --safe-b:env(safe-area-inset-bottom);
 }
 @media (prefers-color-scheme: dark){
-  :root{
-    --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#cbd5e1;
-    --border:#475569; --accent:#60a5fa; --accent-text:#0b1220;
-    --chip:#334155; --chip-on:#60a5fa; --warn-bg:#78350f; --warn-text:#fde68a;
-    --ok-bg:#14532d; --ok-text:#bbf7d0; --shadow:0 2px 10px rgba(0,0,0,.4);
+  :root:not([data-theme="light"]){
+    --bg:#0d1220; --bg-top:#141a2e;
+    --card:#171f33; --card-2:#1d2740; --text:#f3f6fc; --muted:#a9b4c8;
+    --border:#2b3752; --border-strong:#3b4a6b;
+    --accent:#818cf8; --accent-2:#6366f1; --accent-soft:#232b4d; --accent-text:#0b1220;
+    --chip:#232e47; --chip-text:#dbe3f2; --chip-on:#818cf8; --chip-on-text:#0b1220;
+    --ok-bg:#14532d; --ok-text:#bbf7d0;
+    --warn-bg:#78350f; --warn-text:#fde68a;
+    --neutral-bg:#2b3752; --neutral-text:#cbd5e1;
+    --danger:#f87171;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 26px rgba(0,0,0,.4);
+    --shadow-hover:0 2px 6px rgba(0,0,0,.4), 0 16px 36px rgba(0,0,0,.5);
   }
 }
+:root[data-theme="dark"]{
+  --bg:#0d1220; --bg-top:#141a2e;
+  --card:#171f33; --card-2:#1d2740; --text:#f3f6fc; --muted:#a9b4c8;
+  --border:#2b3752; --border-strong:#3b4a6b;
+  --accent:#818cf8; --accent-2:#6366f1; --accent-soft:#232b4d; --accent-text:#0b1220;
+  --chip:#232e47; --chip-text:#dbe3f2; --chip-on:#818cf8; --chip-on-text:#0b1220;
+  --ok-bg:#14532d; --ok-text:#bbf7d0;
+  --warn-bg:#78350f; --warn-text:#fde68a;
+  --neutral-bg:#2b3752; --neutral-text:#cbd5e1;
+  --danger:#f87171;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 26px rgba(0,0,0,.4);
+  --shadow-hover:0 2px 6px rgba(0,0,0,.4), 0 16px 36px rgba(0,0,0,.5);
+}
+html{font-size:16px; -webkit-text-size-adjust:100%}
+html[data-font="large"]{font-size:18.5px}
+html[data-font="xlarge"]{font-size:21px}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif;background:var(--bg);color:var(--text);font-size:18px;line-height:1.5;
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
-button,a,input{-webkit-tap-highlight-color:transparent}
-#updateBar{max-width:1200px;margin:0 auto;padding:14px 20px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-#updateBtn{background:var(--card);color:var(--text);border:2px solid var(--border);border-radius:12px;
-  padding:12px 18px;font-size:17px;font-weight:700;cursor:pointer;min-height:52px}
-#updateBtn:disabled{opacity:.55}
-#versionLabel{color:var(--muted);font-size:16px;font-weight:600}
-#updateStatus{color:var(--muted);font-size:16px}
-#updateBanner{display:none;max-width:1200px;margin:12px auto 0;padding:0 20px}
-#updateBanner .inner{background:var(--ok-bg);color:var(--ok-text);border-radius:14px;padding:14px 16px;
-  display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-weight:700;font-size:17px}
-#applyUpdateBtn{background:var(--accent);color:var(--accent-text);border:0;border-radius:12px;
-  padding:12px 18px;font-size:17px;font-weight:700;cursor:pointer;min-height:52px}
-header{padding:20px 20px 10px;max-width:1200px;margin:0 auto}
-h1{font-size:34px;margin:0 0 4px}
-.sub{color:var(--muted);margin:0 0 16px;font-size:18px}
-#installBtn{display:none;background:var(--accent);color:var(--accent-text);border:0;border-radius:14px;
-  padding:16px 22px;font-size:19px;font-weight:700;cursor:pointer;min-height:56px}
-#iosHint{display:none;background:var(--warn-bg);color:var(--warn-text);border-radius:14px;padding:14px 16px;margin-top:12px;font-size:17px}
-main{max-width:1200px;margin:0 auto;padding:10px 20px 40px}
-#search{width:100%;padding:16px 18px;font-size:19px;border:2px solid var(--border);border-radius:14px;
-  background:var(--card);color:var(--text);min-height:58px}
-.filters{margin:16px 0 4px}
-.filters .label{font-weight:700;margin:10px 0 8px;font-size:17px}
-.chips{display:flex;flex-wrap:wrap;gap:10px}
-.chip{border:2px solid var(--border);background:var(--chip);color:var(--text);border-radius:999px;
-  padding:12px 20px;font-size:18px;font-weight:600;cursor:pointer;min-height:52px}
-.chip[aria-pressed="true"]{background:var(--chip-on);color:var(--accent-text);border-color:var(--chip-on)}
-#count{color:var(--muted);margin:18px 0 10px;font-size:17px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.card{background:var(--card);border:2px solid var(--border);border-radius:20px;padding:20px;cursor:pointer;
-  box-shadow:var(--shadow);text-align:left;color:var(--text);font:inherit;width:100%}
-.card:active{transform:scale(.99)}
-.card .icon{font-size:52px;line-height:1;width:76px;height:76px;display:flex;align-items:center;justify-content:center;
-  border-radius:18px;margin-bottom:14px}
-.card h2{font-size:23px;margin:0 0 6px}
-.card p{margin:0 0 12px;color:var(--muted);font-size:17px}
-.badges{display:flex;flex-wrap:wrap;gap:8px}
-.badge{background:var(--chip);border-radius:999px;padding:5px 12px;font-size:15px;font-weight:600}
-.badge.warn{background:var(--warn-bg);color:var(--warn-text)}
-.badge.ok{background:var(--ok-bg);color:var(--ok-text)}
-.empty{padding:40px 10px;text-align:center;color:var(--muted);font-size:19px}
-dialog{border:0;border-radius:22px;background:var(--card);color:var(--text);max-width:min(560px,92vw);
-  width:560px;padding:28px;box-shadow:var(--shadow)}
-dialog::backdrop{background:rgba(0,0,0,.55)}
-dialog .icon{font-size:56px;width:84px;height:84px;display:flex;align-items:center;justify-content:center;border-radius:20px;margin-bottom:14px}
-dialog h2{font-size:28px;margin:0 0 8px}
-dialog p{font-size:18px}
-.meta{color:var(--muted);font-size:17px;margin:14px 0}
-.links{display:flex;flex-direction:column;gap:12px;margin-top:20px}
-.links a{display:block;text-align:center;text-decoration:none;border-radius:14px;padding:17px 18px;
-  font-size:19px;font-weight:700;min-height:58px;background:var(--chip);color:var(--text);border:2px solid var(--border)}
-.links a.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
-.nolink{background:var(--warn-bg);color:var(--warn-text);border-radius:14px;padding:16px;text-align:center;font-weight:700;font-size:18px}
-#closeBtn{margin-top:14px;width:100%;padding:16px;font-size:18px;font-weight:700;border-radius:14px;
-  border:2px solid var(--border);background:transparent;color:var(--text);cursor:pointer;min-height:56px}
-footer{max-width:1200px;margin:0 auto;padding:0 20px calc(36px + env(safe-area-inset-bottom));color:var(--muted);font-size:15px}
-#pinGate{max-width:420px;margin:8vh auto;padding:32px 26px;background:var(--card);border:2px solid var(--border);
-  border-radius:24px;box-shadow:var(--shadow);text-align:center}
-#pinGate .lock{font-size:56px}
-#pinGate h2{font-size:27px;margin:10px 0 6px}
-#pinGate p{color:var(--muted);margin:0 0 18px}
-#pinInput{width:100%;text-align:center;font-size:30px;letter-spacing:8px;padding:16px;border:2px solid var(--border);
-  border-radius:14px;background:var(--bg);color:var(--text);min-height:66px}
-.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
-.keypad button{padding:18px 0;font-size:26px;font-weight:700;border-radius:14px;border:2px solid var(--border);
-  background:var(--chip);color:var(--text);cursor:pointer;min-height:68px}
-#pinBtn{width:100%;margin-top:16px;padding:18px;font-size:21px;font-weight:700;border:0;border-radius:14px;
-  background:var(--accent);color:var(--accent-text);cursor:pointer;min-height:62px}
+[hidden]{display:none !important}
+body{
+  margin:0; font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  background:var(--bg); color:var(--text); font-size:1rem; line-height:1.5;
+  padding:var(--safe-t) env(safe-area-inset-right) var(--safe-b) env(safe-area-inset-left);
+  -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+  background-image:linear-gradient(180deg,var(--bg-top) 0,var(--bg) 320px); background-repeat:no-repeat;
+}
+button,a,input,select{-webkit-tap-highlight-color:transparent; font-family:inherit}
+button{cursor:pointer}
+
+/* ---------- layout ---------- */
+.wrap{max-width:1200px; margin:0 auto; padding:0 18px}
+.app-header{padding-top:18px; padding-bottom:6px}
+.topbar{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap}
+.brand{display:flex; align-items:center; gap:12px; min-width:0; flex:1 1 0}
+.brand>div{min-width:0}
+.brand p{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.brand-icon{width:48px; height:48px; border-radius:15px; background:var(--accent-soft); display:flex; align-items:center; justify-content:center; font-size:1.55rem; flex:none}
+.brand h1{margin:0; font-size:1.55rem; line-height:1.2; letter-spacing:-.02em}
+.brand p{margin:2px 0 0; color:var(--muted); font-size:.86rem}
+.top-actions{display:flex; gap:8px; align-items:center}
+.icon-btn{border:1.5px solid var(--border); background:var(--card); color:var(--text); border-radius:14px; min-height:46px; padding:0 14px; font-size:1rem; font-weight:700; display:inline-flex; align-items:center; gap:6px; box-shadow:var(--shadow); transition:transform .08s, border-color .15s}
+.icon-btn:active{transform:scale(.96)}
+.icon-btn:hover{border-color:var(--border-strong)}
+.icon-btn.plain{width:46px; padding:0; justify-content:center}
+
+.search-wrap{position:relative; margin-top:14px}
+.search-wrap .search-ico{position:absolute; left:16px; top:50%; transform:translateY(-50%); font-size:1.05rem; pointer-events:none; opacity:.8}
+#search{width:100%; padding:14px 46px 14px 44px; font-size:1.02rem; border:1.5px solid var(--border); border-radius:16px; background:var(--card); color:var(--text); min-height:52px; box-shadow:var(--shadow); outline:none}
+#search:focus{border-color:var(--accent); box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent)}
+#search::-webkit-search-cancel-button, #search::-webkit-search-decoration{-webkit-appearance:none; appearance:none; display:none}
+.search-clear{position:absolute; right:10px; top:50%; transform:translateY(-50%); border:0; background:var(--chip); color:var(--chip-text); width:32px; height:32px; border-radius:50%; font-size:.85rem; font-weight:700}
+
+.banner{margin-top:12px; border-radius:16px; padding:12px 14px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:.92rem; font-weight:600}
+.banner.ok{background:var(--ok-bg); color:var(--ok-text)}
+.banner.accent{background:var(--accent-soft); color:var(--accent)}
+.banner .grow{flex:1; min-width:160px}
+.banner .b-btn{border:0; border-radius:11px; padding:9px 14px; font-size:.9rem; font-weight:800; background:var(--accent); color:var(--accent-text); min-height:40px}
+.banner.ok .b-btn{background:var(--ok-text); color:var(--ok-bg)}
+.banner .b-close{border:0; background:transparent; color:inherit; font-size:1rem; padding:8px; min-height:40px; min-width:40px; border-radius:10px; opacity:.8}
+
+/* ---------- strips ---------- */
+main{padding-bottom:30px}
+.strip-section{margin-top:18px}
+.strip-title{margin:0 0 8px; font-size:.92rem; color:var(--muted); font-weight:800; letter-spacing:.01em}
+.strip{display:flex; gap:10px; overflow-x:auto; padding:2px 2px 8px; scrollbar-width:thin; -webkit-overflow-scrolling:touch}
+.mini-card{flex:none; display:inline-flex; align-items:center; gap:8px; border:1.5px solid var(--border); background:var(--card); color:var(--text); border-radius:14px; padding:8px 12px 8px 8px; font-size:.9rem; font-weight:700; box-shadow:var(--shadow); max-width:230px; white-space:nowrap}
+.mini-card:active{transform:scale(.97)}
+.mini-icon{width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex:none}
+.mini-name{overflow:hidden; text-overflow:ellipsis; max-width:170px}
+
+/* ---------- category tabs ---------- */
+.cat-tabs{display:flex; gap:8px; overflow-x:auto; margin:16px -18px 0; padding:2px 18px 6px; scrollbar-width:none}
+.cat-tabs::-webkit-scrollbar{display:none}
+.cat-tab{flex:none; display:inline-flex; align-items:center; gap:6px; border:1.5px solid var(--border); background:var(--card); color:var(--text); border-radius:999px; padding:9px 14px; font-size:.92rem; font-weight:700; min-height:44px; box-shadow:var(--shadow); transition:background .15s, border-color .15s}
+.cat-tab .cnt{background:var(--chip); color:var(--chip-text); border-radius:999px; padding:1px 8px; font-size:.76rem; font-weight:800; min-width:24px; text-align:center}
+.cat-tab[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--accent-text)}
+.cat-tab[aria-pressed="true"] .cnt{background:rgba(255,255,255,.24); color:inherit}
+
+.toolbar{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:8px}
+.dev-chips{display:flex; gap:7px; flex-wrap:wrap}
+.chip{border:1.5px solid var(--border); background:var(--chip); color:var(--chip-text); border-radius:999px; padding:7px 12px; font-size:.84rem; font-weight:700; min-height:38px}
+.chip[aria-pressed="true"]{background:var(--chip-on); border-color:var(--chip-on); color:var(--chip-on-text)}
+#sortSelect{border:1.5px solid var(--border); background:var(--card); color:var(--text); border-radius:12px; padding:9px 12px; font-size:.86rem; font-weight:700; min-height:40px}
+#count{color:var(--muted); margin:14px 2px 10px; font-size:.86rem; font-weight:600}
+
+/* ---------- cards ---------- */
+.grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(238px, 1fr)); gap:16px}
+html[data-font="large"] .grid{grid-template-columns:repeat(auto-fill, minmax(260px, 1fr))}
+html[data-font="xlarge"] .grid{grid-template-columns:repeat(auto-fill, minmax(300px, 1fr))}
+.card{position:relative; background:var(--card); border:1.5px solid var(--border); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow); text-align:left; color:var(--text); transition:transform .09s, box-shadow .18s, border-color .18s; display:flex; flex-direction:column; gap:10px; outline:none}
+.card:hover{box-shadow:var(--shadow-hover); border-color:var(--border-strong); transform:translateY(-2px)}
+.card:active{transform:scale(.985)}
+.card:focus-visible{box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent)}
+.card .fav{position:absolute; top:10px; right:10px; width:38px; height:38px; border-radius:50%; border:1.5px solid var(--border); background:var(--card); color:var(--muted); font-size:1.05rem; line-height:1; display:flex; align-items:center; justify-content:center; z-index:2}
+.card .fav.on{color:#f59e0b; border-color:#f59e0b66; background:color-mix(in srgb,#f59e0b 12%, var(--card))}
+.card .icon{width:56px; height:56px; border-radius:16px; font-size:1.75rem; display:flex; align-items:center; justify-content:center; flex:none}
+.cbody{display:flex; flex-direction:column; gap:6px; min-width:0; flex:1}
+.card h2{margin:0; font-size:1.1rem; line-height:1.3; padding-right:30px; letter-spacing:-.01em}
+.card .short{margin:0; color:var(--muted); font-size:.86rem; line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.badges{display:flex; flex-wrap:wrap; gap:5px}
+.badge{border-radius:999px; padding:3px 9px; font-size:.72rem; font-weight:700; background:var(--chip); color:var(--chip-text); white-space:nowrap}
+.badge.ok{background:var(--ok-bg); color:var(--ok-text)}
+.badge.warn{background:var(--warn-bg); color:var(--warn-text)}
+.badge.neutral{background:var(--neutral-bg); color:var(--neutral-text)}
+.badge.soft{background:var(--accent-soft); color:var(--accent)}
+.hint{margin-top:auto; font-size:.78rem; font-weight:700; color:var(--accent); padding-top:2px}
+
+/* list view */
+html[data-view="list"] .grid{grid-template-columns:1fr; gap:10px}
+html[data-view="list"] .card{flex-direction:row; align-items:center; padding:12px 14px; gap:12px; border-radius:16px}
+html[data-view="list"] .card .icon{width:46px; height:46px; font-size:1.4rem; border-radius:13px}
+html[data-view="list"] .card h2{font-size:1.02rem}
+html[data-view="list"] .card .short{-webkit-line-clamp:1}
+html[data-view="list"] .card .fav{position:static; width:40px; height:40px; flex:none; align-self:center; order:3; margin-left:auto}
+html[data-view="list"] .hint{margin-top:2px}
+html[data-view="list"] .card h2{padding-right:0}
+
+.empty{padding:44px 10px; text-align:center; color:var(--muted); font-size:1rem}
+
+/* ---------- dialogs ---------- */
+dialog.sheet{border:0; padding:0; background:var(--card); color:var(--text); width:min(580px, calc(100vw - 28px)); max-height:min(88vh, 920px); border-radius:26px; box-shadow:0 24px 60px rgba(0,0,0,.28); overflow:hidden}
+dialog.sheet[open]{display:flex; flex-direction:column; animation:pop .16s ease-out}
+dialog.wide{width:min(640px, calc(100vw - 28px))}
+dialog::backdrop{background:rgba(15,23,42,.5); backdrop-filter:blur(2px)}
+@keyframes pop{from{opacity:0; transform:translateY(10px) scale(.985)} to{opacity:1; transform:none}}
+@keyframes up{from{opacity:.6; transform:translateY(40px)} to{opacity:1; transform:none}}
+.sheet-inner{padding:18px 20px calc(20px + var(--safe-b)); overflow-y:auto; flex:1}
+.sheet-handle{display:none; width:44px; height:5px; border-radius:99px; background:var(--border-strong); margin:10px auto 0; flex:none}
+
+.detail-head{display:flex; align-items:flex-start; gap:14px}
+.detail-icon{width:68px; height:68px; border-radius:19px; font-size:2.1rem; display:flex; align-items:center; justify-content:center; flex:none}
+.detail-title{flex:1; min-width:0}
+.detail-title h2{margin:0; font-size:1.4rem; line-height:1.25; letter-spacing:-.02em}
+.detail-meta{margin:4px 0 0; color:var(--muted); font-size:.82rem; font-weight:600}
+#dFav{width:42px; height:42px; border-radius:50%; border:1.5px solid var(--border); background:var(--card); color:var(--muted); font-size:1.15rem; flex:none}
+#dFav.on{color:#f59e0b; border-color:#f59e0b66; background:color-mix(in srgb,#f59e0b 12%, var(--card))}
+#dBadges{margin-top:12px}
+#dDesc{margin:12px 0 0; font-size:.95rem; line-height:1.62; color:var(--text)}
+.tip-box{margin-top:14px; display:flex; gap:9px; background:var(--accent-soft); color:var(--text); border-radius:14px; padding:11px 13px; font-size:.86rem; line-height:1.5}
+.tip-box span{flex:none}
+.tip-box p{margin:0}
+.links{display:flex; flex-direction:column; gap:9px; margin-top:16px}
+.links a{display:flex; align-items:center; justify-content:center; text-align:center; text-decoration:none; border-radius:14px; padding:13px 16px; font-size:.98rem; font-weight:800; min-height:50px; background:var(--card-2); color:var(--text); border:1.5px solid var(--border); transition:transform .08s, border-color .15s}
+.links a:active{transform:scale(.98)}
+.links a.primary{background:var(--accent); color:var(--accent-text); border-color:var(--accent); box-shadow:0 6px 16px color-mix(in srgb, var(--accent) 32%, transparent)}
+.links a.apk.primary{background:#059669; border-color:#059669; color:#fff; box-shadow:0 6px 16px rgba(5,150,105,.3)}
+.links a.exe.primary{background:#0f766e; border-color:#0f766e; color:#fff; box-shadow:0 6px 16px rgba(15,118,110,.3)}
+.detail-actions{display:flex; gap:8px; margin-top:12px}
+.ghost-btn{flex:1; border:1.5px solid var(--border); background:var(--card); color:var(--text); border-radius:12px; padding:11px 12px; font-size:.86rem; font-weight:700; min-height:46px}
+.ghost-btn:active{transform:scale(.98)}
+.ghost-btn:disabled{opacity:.5}
+.close-btn{margin-top:12px; width:100%; padding:13px; font-size:.95rem; font-weight:800; border-radius:14px; border:1.5px solid var(--border); background:transparent; color:var(--text); min-height:50px}
+
+/* settings */
+.settings-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:6px}
+.settings-head h2{margin:0; font-size:1.25rem}
+.set-group{padding:14px 0; border-bottom:1px solid var(--border)}
+.set-group:last-child{border-bottom:0}
+.set-group h3{margin:0 0 9px; font-size:.86rem; color:var(--muted); font-weight:800; letter-spacing:.01em}
+.set-group h4{margin:12px 0 6px; font-size:.86rem}
+.seg{display:flex; background:var(--chip); border-radius:13px; padding:4px; gap:4px}
+.seg button{flex:1; border:0; background:transparent; color:var(--chip-text); border-radius:10px; padding:9px 6px; font-size:.86rem; font-weight:700; min-height:42px}
+.seg button[aria-pressed="true"]{background:var(--card); color:var(--text); box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.fav-manage{display:flex; flex-direction:column; gap:6px; margin-bottom:10px}
+.fav-row{display:flex; align-items:center; gap:9px; background:var(--card-2); border-radius:12px; padding:7px 10px; font-size:.88rem; font-weight:600}
+.fav-row .fi{width:30px; height:30px; border-radius:9px; display:flex; align-items:center; justify-content:center; flex:none}
+.fav-row .fn{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.fav-row button{border:1.5px solid var(--border); background:var(--card); color:var(--muted); border-radius:9px; padding:5px 9px; font-size:.76rem; font-weight:700}
+.muted{color:var(--muted); font-size:.82rem; margin:8px 0 0}
+.switch-row{display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:.9rem; font-weight:600; padding:6px 0 10px; cursor:pointer}
+.switch-row input{position:absolute; opacity:0; pointer-events:none}
+.switch-row .switch{width:48px; height:28px; border-radius:99px; background:var(--border-strong); position:relative; flex:none; transition:background .15s}
+.switch-row .switch::after{content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.3); transition:transform .15s}
+.switch-row input:checked + .switch{background:var(--accent)}
+.switch-row input:checked + .switch::after{transform:translateX(20px)}
+.row-btns{display:flex; gap:8px; flex-wrap:wrap}
+.row-btns .ghost-btn{flex:1 1 150px}
+.version-line{margin:0 0 8px; font-size:.9rem; font-weight:600}
+.install-guide{background:var(--card-2); border-radius:14px; padding:10px 13px; font-size:.82rem; line-height:1.55}
+.install-guide p{margin:3px 0}
+
+/* ---------- PIN gate ---------- */
+#pinGate{max-width:410px; margin:7vh auto 0; padding:0 16px}
+.pin-card{background:var(--card); border:1.5px solid var(--border); border-radius:28px; box-shadow:var(--shadow); padding:28px 24px 24px; text-align:center}
+.pin-card .lock{font-size:2.6rem; line-height:1}
+.pin-card h2{margin:10px 0 4px; font-size:1.45rem}
+.pin-sub{color:var(--muted); margin:0 0 16px; font-size:.9rem}
+.pin-input-wrap{position:relative}
+#pinInput{width:100%; text-align:center; font-size:1.55rem; letter-spacing:.28em; padding:13px 48px 13px 20px; border:1.5px solid var(--border); border-radius:15px; background:var(--bg); color:var(--text); min-height:60px; outline:none}
+#pinInput:focus{border-color:var(--accent); box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent)}
+#pinEye{position:absolute; right:8px; top:50%; transform:translateY(-50%); width:40px; height:40px; border:0; border-radius:12px; background:transparent; font-size:1.05rem}
+.keypad{display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-top:14px}
+.keypad button{padding:13px 0; font-size:1.35rem; font-weight:800; border-radius:14px; border:1.5px solid var(--border); background:var(--chip); color:var(--text); min-height:58px}
+.keypad button:active{transform:scale(.96); background:var(--accent-soft)}
+.remember{display:flex; gap:9px; align-items:center; justify-content:center; margin-top:14px; font-size:.86rem; color:var(--text); cursor:pointer}
+.remember input{width:20px; height:20px; accent-color:var(--accent)}
+#pinBtn{width:100%; margin-top:14px; padding:15px; font-size:1.1rem; font-weight:800; border:0; border-radius:15px; background:var(--accent); color:var(--accent-text); min-height:56px}
 #pinBtn:disabled{opacity:.55}
-#pinError{color:#dc2626;font-weight:700;min-height:28px;margin:12px 0 0}
-.remember{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:14px;font-size:17px;cursor:pointer}
-.remember input{width:22px;height:22px;accent-color:var(--accent)}
-@media (max-width:1024px){.grid{grid-template-columns:repeat(3,1fr)}}
-@media (max-width:700px){h1{font-size:29px}.grid{grid-template-columns:repeat(2,1fr);gap:12px}
-  .card{padding:16px}.card .icon{font-size:40px;width:60px;height:60px}.card h2{font-size:20px}}
-@media (max-width:380px){.grid{grid-template-columns:1fr}}
+#pinError{color:var(--danger); font-weight:700; min-height:24px; margin:10px 0 0; font-size:.88rem}
+.link-btn{border:0; background:transparent; color:var(--accent); font-size:.84rem; font-weight:700; margin-top:8px; padding:8px; text-decoration:underline; text-underline-offset:3px}
+@keyframes shake{0%,100%{transform:translateX(0)} 20%{transform:translateX(-9px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-6px)} 80%{transform:translateX(4px)}}
+.pin-card.shake{animation:shake .38s ease}
+
+/* toast */
+#toast{position:fixed; left:50%; bottom:calc(26px + var(--safe-b)); transform:translate(-50%, 16px); background:#111827; color:#fff; padding:11px 18px; border-radius:999px; font-size:.88rem; font-weight:700; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:999; max-width:88vw; text-align:center}
+#toast.show{opacity:1; transform:translate(-50%, 0)}
+
+footer.wrap{padding-top:8px; padding-bottom:34px; color:var(--muted); font-size:.8rem; line-height:1.55}
+
+/* ---------- mobile bottom sheet ---------- */
+@media (max-width:640px){
+  .wrap{padding:0 14px}
+  .app-header{padding-top:14px}
+  footer.wrap{padding-top:8px; padding-bottom:34px}
+  .brand h1{font-size:1.35rem}
+  .top-actions{flex:none}
+  .brand-icon{width:42px; height:42px; font-size:1.35rem; border-radius:13px}
+  .cat-tabs{margin:14px -14px 0; padding:2px 14px 6px}
+  .grid{grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:11px}
+  html[data-font="large"] .grid{grid-template-columns:repeat(auto-fill, minmax(170px, 1fr))}
+  html[data-font="xlarge"] .grid{grid-template-columns:repeat(auto-fill, minmax(250px, 1fr))}
+  .card{padding:13px; border-radius:18px}
+  .card .icon{width:46px; height:46px; font-size:1.45rem; border-radius:13px}
+  .card h2{font-size:1rem}
+  .card .short{font-size:.79rem}
+  dialog.sheet{width:100vw; max-width:100vw; margin:auto 0 0; border-radius:24px 24px 0 0; max-height:92vh}
+  dialog.sheet[open]{animation:up .2s ease-out}
+  .sheet-handle{display:block}
+  .sheet-inner{padding:10px 18px calc(22px + var(--safe-b))}
+  .detail-icon{width:60px; height:60px; font-size:1.8rem}
+  .detail-title h2{font-size:1.25rem}
+  #pinGate{margin-top:4vh}
+}
+@media (max-width:440px){
+  #settingsBtn span{display:none}
+  #settingsBtn{width:46px; padding:0; justify-content:center}
+}
+@media (max-width:360px){
+  .grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
-<div id="updateBar">
-  <button id="updateBtn" type="button">🔄 업데이트 확인</button>
-  <span id="versionLabel"></span>
-  <span id="updateStatus" role="status"></span>
-</div>
-<div id="updateBanner"><div class="inner"><span>새 버전이 있어요.</span>
-  <button id="applyUpdateBtn" type="button">지금 업데이트</button></div></div>
+
 <section id="pinGate" hidden>
-  <div class="lock">🔒</div>
-  <h2>우리 가족 앱</h2>
-  <p>가족 PIN을 입력하세요</p>
-  <input id="pinInput" type="password" inputmode="numeric" autocomplete="current-password"
-         placeholder="PIN" aria-label="PIN 입력">
-  <div class="keypad" id="keypad"></div>
-  <label class="remember"><input type="checkbox" id="rememberPin"> 이 기기에서 PIN 기억하기</label>
-  <button id="pinBtn" type="button">열기</button>
-  <p id="pinError" role="alert"></p>
-</section>
-<div id="appRoot" hidden>
-<header>
-  <h1 id="platformName">우리 가족 앱</h1>
-  <p class="sub" id="platformSub">가족이 함께 쓰는 앱 모음</p>
-  <button id="installBtn" type="button">📲 이 앱 모음을 홈 화면에 설치하기</button>
-  <div id="iosHint">아이폰·아이패드에서는 Safari 아래쪽 <b>공유 버튼</b>을 누른 뒤 <b>“홈 화면에 추가”</b>를 선택하면 앱처럼 설치됩니다.</div>
-</header>
-<main>
-  <input id="search" type="search" placeholder="🔍 앱 이름으로 찾기" aria-label="앱 검색">
-  <div class="filters">
-    <div class="label">분류</div>
-    <div class="chips" id="catChips"></div>
-    <div class="label">기기</div>
-    <div class="chips" id="devChips"></div>
+  <div class="pin-card" id="pinCard">
+    <div class="lock">🔒</div>
+    <h2>우리 가족 앱</h2>
+    <p class="pin-sub">가족 PIN을 입력하세요</p>
+    <div class="pin-input-wrap">
+      <input id="pinInput" type="password" inputmode="numeric" autocomplete="current-password"
+             placeholder="PIN" aria-label="PIN 입력">
+      <button id="pinEye" type="button" aria-label="PIN 보기">👁️</button>
+    </div>
+    <div class="keypad" id="keypad"></div>
+    <label class="remember"><input type="checkbox" id="rememberPin"> 이 기기에서 PIN 기억하기</label>
+    <button id="pinBtn" type="button">열기</button>
+    <p id="pinError" role="alert"></p>
+    <button id="kbdToggle" class="link-btn" type="button">⌨️ 영문·숫자 키보드로 입력</button>
   </div>
+</section>
+
+<div id="appRoot" hidden>
+<header class="app-header wrap">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon">🏠</div>
+      <div>
+        <h1 id="platformName">우리 가족 앱</h1>
+        <p id="platformSub">가족이 함께 쓰는 앱 모음</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="topUpdateBtn" class="icon-btn plain" type="button" title="업데이트 확인" aria-label="업데이트 확인">🔄</button>
+      <button id="settingsBtn" class="icon-btn" type="button" aria-label="설정">⚙️ <span>설정</span></button>
+    </div>
+  </div>
+  <div class="search-wrap">
+    <span class="search-ico">🔍</span>
+    <input id="search" type="search" placeholder="앱 이름이나 설명으로 찾기" aria-label="앱 검색" autocomplete="off">
+    <button id="clearSearch" class="search-clear" type="button" hidden aria-label="검색 지우기">✕</button>
+  </div>
+  <div id="updateBanner" class="banner ok" hidden>
+    <span class="grow">✨ 새 버전이 준비됐어요.</span>
+    <button id="applyUpdateBtn" class="b-btn" type="button">지금 업데이트</button>
+  </div>
+  <div id="installBanner" class="banner accent" hidden>
+    <span class="grow" id="installBannerText">📲 이 앱 모음을 홈 화면에 설치해 두면 앱처럼 바로 열 수 있어요.</span>
+    <button id="installBannerBtn" class="b-btn" type="button" hidden>설치하기</button>
+    <button id="installBannerClose" class="b-close" type="button" aria-label="안내 닫기">✕</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="favSection" class="strip-section" hidden>
+    <h2 class="strip-title">⭐ 즐겨찾기</h2>
+    <div class="strip" id="favStrip"></div>
+  </section>
+  <section id="recentSection" class="strip-section" hidden>
+    <h2 class="strip-title">🕘 최근 본 앱</h2>
+    <div class="strip" id="recentStrip"></div>
+  </section>
+
+  <nav class="cat-tabs" id="catTabs" aria-label="분류"></nav>
+
+  <div class="toolbar">
+    <div class="dev-chips" id="devChips" aria-label="기기 선택"></div>
+    <select id="sortSelect" aria-label="정렬">
+      <option value="recommend">추천·최신순</option>
+      <option value="name">이름순</option>
+      <option value="fav">즐겨찾기 먼저</option>
+    </select>
+  </div>
+
   <p id="count" role="status"></p>
   <div class="grid" id="grid"></div>
-  <div class="empty" id="empty" hidden>찾는 앱이 없어요. 다른 단어로 검색해 보세요.</div>
+  <div class="empty" id="empty" hidden>찾는 앱이 없어요.<br>다른 단어로 검색하거나 필터를 풀어 보세요.</div>
 </main>
-<footer>카드를 누르면 설명과 다운로드·열기 버튼이 나옵니다. 윈도우 프로그램은 받은 파일을 실행하세요. (처음 실행할 때 파란 경고창이 나오면 “추가 정보 → 실행”을 누르면 됩니다.)</footer>
+
+<footer class="wrap">
+  카드를 누르면 설명과 열기·다운로드 버튼이 나옵니다. 앱마다 기기가 달라요 — 안드로이드(APK), 아이폰·PC(웹/PWA), 윈도우(EXE).<br>
+  처음 받은 윈도우 프로그램에 파란 경고창이 뜨면 “추가 정보 → 실행”을 누르면 됩니다.
+</footer>
 </div>
 
-<dialog id="detail" aria-labelledby="dName">
-  <div class="icon" id="dIcon"></div>
-  <h2 id="dName"></h2>
-  <div class="badges" id="dBadges"></div>
-  <p id="dDesc"></p>
-  <p class="meta" id="dMeta"></p>
-  <div class="links" id="dLinks"></div>
-  <button id="closeBtn" type="button">닫기</button>
+<dialog id="detail" class="sheet" aria-labelledby="dName">
+  <div class="sheet-handle"></div>
+  <div class="sheet-inner">
+    <div class="detail-head">
+      <div class="detail-icon" id="dIcon"></div>
+      <div class="detail-title">
+        <h2 id="dName"></h2>
+        <p class="detail-meta" id="dMeta"></p>
+      </div>
+      <button id="dFav" type="button" aria-label="즐겨찾기">☆</button>
+    </div>
+    <div class="badges" id="dBadges"></div>
+    <p id="dDesc"></p>
+    <div class="tip-box" id="dTip"><span>💡</span><p id="dTipText"></p></div>
+    <div class="links" id="dLinks"></div>
+    <div class="detail-actions">
+      <button id="dCopy" class="ghost-btn" type="button">🔗 링크 복사</button>
+      <button id="dOpen" class="ghost-btn" type="button">↗️ 새 창으로 열기</button>
+    </div>
+    <button id="closeBtn" class="close-btn" type="button">닫기</button>
+  </div>
 </dialog>
+
+<dialog id="settings" class="sheet wide" aria-labelledby="setTitle">
+  <div class="sheet-handle"></div>
+  <div class="sheet-inner">
+    <div class="settings-head">
+      <h2 id="setTitle">⚙️ 설정</h2>
+      <button id="settingsClose" class="icon-btn plain" type="button" aria-label="설정 닫기">✕</button>
+    </div>
+
+    <section class="set-group">
+      <h3>글씨 크기</h3>
+      <div class="seg" id="segFont" role="group" aria-label="글씨 크기">
+        <button type="button" data-val="normal">보통</button>
+        <button type="button" data-val="large">크게</button>
+        <button type="button" data-val="xlarge">아주 크게</button>
+      </div>
+    </section>
+
+    <section class="set-group">
+      <h3>화면 테마</h3>
+      <div class="seg" id="segTheme" role="group" aria-label="화면 테마">
+        <button type="button" data-val="auto">시스템 자동</button>
+        <button type="button" data-val="light">밝게</button>
+        <button type="button" data-val="dark">어둡게</button>
+      </div>
+    </section>
+
+    <section class="set-group">
+      <h3>보기 방식</h3>
+      <div class="seg" id="segView" role="group" aria-label="보기 방식">
+        <button type="button" data-val="card">카드형</button>
+        <button type="button" data-val="list">목록형</button>
+      </div>
+    </section>
+
+    <section class="set-group">
+      <h3>⭐ 즐겨찾기 관리 · 최근 본 앱</h3>
+      <div class="fav-manage" id="favManage"></div>
+      <button id="clearRecent" class="ghost-btn" type="button">🕘 최근 본 앱 기록 지우기</button>
+    </section>
+
+    <section class="set-group">
+      <h3>🔒 잠금 (PIN)</h3>
+      <label class="switch-row">
+        <span>이 기기에서 PIN 기억하기</span>
+        <input type="checkbox" id="setRememberPin"><span class="switch"></span>
+      </label>
+      <button id="lockNow" class="ghost-btn" type="button">🔒 지금 잠그기 (저장된 PIN 지우기)</button>
+    </section>
+
+    <section class="set-group">
+      <h3>ℹ️ 앱 정보</h3>
+      <p class="version-line">버전 <b id="setVersion">v2.0</b></p>
+      <div class="row-btns">
+        <button id="setCheckUpdate" class="ghost-btn" type="button">🔄 업데이트 확인</button>
+        <button id="setHardRefresh" class="ghost-btn" type="button">🧹 강제 새로고침 (캐시 초기화)</button>
+      </div>
+      <p id="setUpdateStatus" class="muted" role="status"></p>
+      <button id="setInstallBtn" class="ghost-btn" type="button" hidden style="width:100%; margin-top:8px">📲 이 앱 모음 홈 화면에 설치하기</button>
+      <div class="install-guide">
+        <h4>📲 홈 화면에 설치하는 방법</h4>
+        <p><b>안드로이드 Chrome:</b> 오른쪽 위 ⋮ → “앱 설치” 또는 “홈 화면에 추가”</p>
+        <p><b>아이폰·아이패드 Safari:</b> 아래쪽 공유 버튼 → “홈 화면에 추가”</p>
+        <p><b>윈도우 Chrome·Edge:</b> 주소창 오른쪽 설치 아이콘 또는 ⋮ → “앱으로 설치”</p>
+      </div>
+    </section>
+  </div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 "use strict";
-// PIN 게이트: 배포본에는 암호화된 apps.enc.json만 올린다 (tools/encrypt.mjs로 생성).
-// PIN으로 키를 만들어(PBKDF2) 목록을 복호화하므로, PIN 없이는 소스에서도 목록이 보이지 않는다.
-// 로컬 개발용으로 apps.enc.json이 없으면 평문 apps.json을 읽는다 — 배포 시 apps.json은 올리지 않는다.
-const CATEGORIES = ["전체","게임","생활","교육","업무","도구"];
-const DEVICES = ["전체","안드로이드","윈도우","웹·PWA"];
-let apps = [], cat = "전체", dev = "전체", query = "";
+/* 우리 가족 앱 v2.0 — PIN으로 복호화되는 가족 앱 런처.
+   배포본에는 암호화된 apps.enc.json만 올린다(평문 apps.json은 저장소에 넣지 않음).
+   PIN으로 키를 만들어(PBKDF2-SHA256 310,000회 → AES-GCM 256) 목록을 기기 안에서만 복호화한다. */
+const APP_VERSION = "v2.0";
+const CATEGORIES = [
+  {id:"전체", label:"전체", icon:"✨"},
+  {id:"__fav", label:"즐겨찾기", icon:"⭐"},
+  {id:"게임", label:"게임", icon:"🎮"},
+  {id:"가족·생활", label:"가족·생활", icon:"👨‍👩‍👧"},
+  {id:"교육·학습", label:"교육·학습", icon:"📚"},
+  {id:"업무·도구", label:"업무·도구", icon:"💼"},
+  {id:"재정·투자", label:"재정·투자", icon:"📊"}
+];
+const DEVICES = [
+  {id:"전체", label:"전체", icon:"🗂️"},
+  {id:"안드로이드", label:"안드로이드", icon:"📱"},
+  {id:"웹·PWA", label:"아이폰·웹", icon:"🌐"},
+  {id:"윈도우", label:"윈도우 PC", icon:"💻"},
+  {id:"크롬 확장", label:"크롬 확장", icon:"🧩"}
+];
+const DEVICE_ICON = {"안드로이드":"🤖","웹·PWA":"🌐","윈도우":"💻","크롬 확장":"🧩"};
+const LS = {
+  settings:"familyApps.v2.settings",
+  fav:"familyApps.v2.fav",
+  recent:"familyApps.v2.recent",
+  pin:"familyPin",
+  installDismissed:"familyApps.installDismissed"
+};
+const DEFAULT_SETTINGS = {font:"normal", theme:"auto", view:"card", sort:"recommend", remember:false};
 
 const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-function makeChips(el, items, get, set){
-  items.forEach(name => {
+function loadJSON(key, fallback){
+  try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch { return fallback; }
+}
+function loadList(key){
+  const v = loadJSON(key, []);
+  return Array.isArray(v) ? v.filter(x => typeof x === "string") : [];
+}
+let settings = Object.assign({}, DEFAULT_SETTINGS, loadJSON(LS.settings, {}));
+let favs = loadList(LS.fav);
+let recent = loadList(LS.recent);
+let apps = [], cat = "전체", dev = "전체", query = "", currentApp = null, currentPin = "";
+let categories = CATEGORIES.slice();
+
+function saveSettings(){ try{ localStorage.setItem(LS.settings, JSON.stringify(settings)); }catch{} }
+function saveFavs(){ try{ localStorage.setItem(LS.fav, JSON.stringify(favs)); }catch{} }
+function saveRecent(){ try{ localStorage.setItem(LS.recent, JSON.stringify(recent)); }catch{} }
+
+/* ---------- settings apply ---------- */
+function applySettings(){
+  const root = document.documentElement;
+  if (settings.font && settings.font !== "normal") root.dataset.font = settings.font; else root.removeAttribute("data-font");
+  if (settings.theme === "light" || settings.theme === "dark") root.dataset.theme = settings.theme; else root.removeAttribute("data-theme");
+  root.dataset.view = settings.view === "list" ? "list" : "card";
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const dark = settings.theme === "dark" || (settings.theme === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+  if (meta) meta.setAttribute("content", dark ? "#0d1220" : "#4f46e5");
+  syncSegs();
+  const sel = $("sortSelect"); if (sel) sel.value = settings.sort;
+}
+function syncSegs(){
+  const map = [["segFont","font"],["segTheme","theme"],["segView","view"]];
+  map.forEach(([id,key]) => {
+    const el = $(id); if (!el) return;
+    [...el.querySelectorAll("button")].forEach(b => b.setAttribute("aria-pressed", String(b.dataset.val === settings[key])));
+  });
+  const rp = $("setRememberPin"); if (rp) rp.checked = !!settings.remember;
+}
+function wireSeg(id, key){
+  $(id).addEventListener("click", e => {
+    const b = e.target.closest("button[data-val]"); if (!b) return;
+    settings[key] = b.dataset.val; saveSettings(); applySettings(); render();
+    if (key === "font") toast("글씨 크기를 바꿨어요");
+  });
+}
+wireSeg("segFont","font"); wireSeg("segTheme","theme"); wireSeg("segView","view");
+$("sortSelect").addEventListener("change", e => { settings.sort = e.target.value; saveSettings(); render(); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applySettings);
+
+/* ---------- helpers ---------- */
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 1900);
+}
+function statusClass(s){
+  if (!s) return "neutral";
+  if (s.includes("사용 가능")) return "ok";
+  if (s.includes("비밀번호") || s.includes("확인")) return "warn";
+  return "neutral";
+}
+function badgesHTML(a){
+  const devs = (a.devices || []).map(d => `<span class="badge dev">${DEVICE_ICON[d] || "📦"} ${esc(d)}</span>`).join("");
+  const st = a.status ? `<span class="badge ${statusClass(a.status)}">${esc(a.status)}</span>` : "";
+  return devs + st;
+}
+function hintHTML(a){
+  const types = (a.links || []).map(l => l.type);
+  const parts = [];
+  if (types.includes("web")) parts.push("🌐 바로 열기");
+  if (types.includes("apk")) parts.push("📲 APK");
+  if (types.includes("exe")) parts.push("💻 EXE");
+  if (!parts.length && types.includes("repo")) parts.push("📂 저장소만");
+  return parts.join(" · ");
+}
+function isFav(id){ return favs.includes(id); }
+function toggleFav(id){
+  if (isFav(id)) favs = favs.filter(x => x !== id);
+  else favs = [id, ...favs];
+  saveFavs();
+  toast(isFav(id) ? "⭐ 즐겨찾기에 추가했어요" : "즐겨찾기에서 뺐어요");
+  render();
+  if (currentApp && currentApp.id === id) syncDetailFav();
+  renderFavManage();
+}
+function pushRecent(id){
+  recent = [id, ...recent.filter(x => x !== id)].slice(0, 12);
+  saveRecent();
+}
+
+/* ---------- filtering & render ---------- */
+function baseMatch(a){
+  if (dev !== "전체" && !(a.devices || []).includes(dev)) return false;
+  if (query){
+    const t = [a.name, a.short, a.description, a.category, a.tip || "", ...(a.devices || [])].join(" ").toLowerCase();
+    if (!t.includes(query)) return false;
+  }
+  return true;
+}
+function catMatch(a, c){
+  if (c === "전체") return true;
+  if (c === "__fav") return isFav(a.id);
+  return a.category === c;
+}
+function sortApps(list){
+  const byName = (a,b) => String(a.name).localeCompare(String(b.name), "ko");
+  const byNew = (a,b) => String(b.updated || "").localeCompare(String(a.updated || ""));
+  if (settings.sort === "name") return list.sort(byName);
+  if (settings.sort === "fav") return list.sort((a,b) => ((isFav(a.id)?0:1) - (isFav(b.id)?0:1)) || byNew(a,b) || byName(a,b));
+  return list.sort((a,b) => byNew(a,b) || byName(a,b));
+}
+function filtered(){
+  return sortApps(apps.filter(a => baseMatch(a) && catMatch(a, cat)));
+}
+
+function renderTabs(){
+  const el = $("catTabs"); el.innerHTML = "";
+  const base = apps.filter(baseMatch);
+  categories.forEach(c => {
+    const n = base.filter(a => catMatch(a, c.id)).length;
     const b = document.createElement("button");
-    b.type = "button"; b.className = "chip"; b.textContent = name;
-    b.setAttribute("aria-pressed", String(get() === name));
-    b.addEventListener("click", () => {
-      set(name);
-      [...el.children].forEach(c => c.setAttribute("aria-pressed", String(c.textContent === name)));
-      render();
-    });
+    b.type = "button"; b.className = "cat-tab"; b.setAttribute("aria-pressed", String(cat === c.id));
+    b.innerHTML = `<span>${c.icon}</span><span>${esc(c.label)}</span><span class="cnt">${n}</span>`;
+    b.addEventListener("click", () => { cat = c.id; render(); window.scrollTo({top:0, behavior:"smooth"}); });
     el.appendChild(b);
   });
 }
-makeChips($("catChips"), CATEGORIES, () => cat, v => cat = v);
-makeChips($("devChips"), DEVICES, () => dev, v => dev = v);
-$("search").addEventListener("input", e => { query = e.target.value.trim().toLowerCase(); render(); });
-
-function statusBadge(app){
-  if (!app.status) return "";
-  const cls = app.status === "사용 가능" ? "badge ok" : "badge warn";
-  return `<span class="${cls}">${app.status}</span>`;
-}
-function badges(app){
-  return `<span class="badge">${app.category}</span>` +
-    app.devices.map(d => `<span class="badge">${d}</span>`).join("") + statusBadge(app);
-}
-function filtered(){
-  return apps.filter(a =>
-    (cat === "전체" || a.category === cat) &&
-    (dev === "전체" || a.devices.includes(dev)) &&
-    (!query || (a.name + " " + a.short + " " + a.description).toLowerCase().includes(query)));
-}
-function render(){
-  const list = filtered(), grid = $("grid");
-  grid.innerHTML = "";
-  $("count").textContent = `앱 ${list.length}개`;
-  $("empty").hidden = list.length > 0;
-  list.forEach(app => {
-    const card = document.createElement("button");
-    card.type = "button"; card.className = "card"; card.dataset.id = app.id;
-    card.innerHTML = `<div class="icon" style="background:${app.color}22">${app.icon}</div>
-      <h2>${app.name}</h2><p>${app.short}</p><div class="badges">${badges(app)}</div>`;
-    card.addEventListener("click", () => openDetail(app));
-    grid.appendChild(card);
+function renderDevChips(){
+  const el = $("devChips"); el.innerHTML = "";
+  DEVICES.forEach(d => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.setAttribute("aria-pressed", String(dev === d.id));
+    b.textContent = `${d.icon} ${d.label}`;
+    b.addEventListener("click", () => { dev = d.id; render(); });
+    el.appendChild(b);
   });
 }
-function openDetail(app){
-  $("dIcon").textContent = app.icon;
-  $("dIcon").style.background = app.color + "22";
-  $("dName").textContent = app.name;
-  $("dBadges").innerHTML = badges(app);
-  $("dDesc").textContent = app.description;
-  $("dMeta").textContent = `버전: ${app.version || "-"} · 상태: ${app.status || "-"}`;
+function stripCard(a){
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "mini-card";
+  b.innerHTML = `<span class="mini-icon" style="background:${esc(a.color)}1f">${esc(a.icon || "📦")}</span><span class="mini-name">${esc(a.name)}</span>`;
+  b.addEventListener("click", () => openDetail(a));
+  return b;
+}
+function renderStrips(){
+  const show = cat === "전체" && dev === "전체" && !query;
+  const favApps = favs.map(id => apps.find(a => a.id === id)).filter(Boolean);
+  const recentApps = recent.map(id => apps.find(a => a.id === id)).filter(Boolean).filter(a => !isFav(a.id));
+  const fs = $("favSection"), rs = $("recentSection");
+  fs.hidden = !(show && favApps.length);
+  rs.hidden = !(show && recentApps.length);
+  if (!fs.hidden){ const s = $("favStrip"); s.innerHTML = ""; favApps.forEach(a => s.appendChild(stripCard(a))); }
+  if (!rs.hidden){ const s = $("recentStrip"); s.innerHTML = ""; recentApps.forEach(a => s.appendChild(stripCard(a))); }
+}
+function cardEl(a){
+  const el = document.createElement("article");
+  const fav = isFav(a.id);
+  el.className = "card"; el.tabIndex = 0; el.dataset.id = a.id;
+  el.setAttribute("role", "button");
+  el.setAttribute("aria-label", `${a.name} 자세히 보기`);
+  el.innerHTML = `
+    <button type="button" class="fav ${fav ? "on" : ""}" aria-label="${fav ? "즐겨찾기 해제" : "즐겨찾기 추가"}" aria-pressed="${fav}">${fav ? "★" : "☆"}</button>
+    <div class="icon" style="background:${esc(a.color)}1f">${esc(a.icon || "📦")}</div>
+    <div class="cbody">
+      <h2>${esc(a.name)}</h2>
+      <p class="short">${esc(a.short)}</p>
+      <div class="badges">${badgesHTML(a)}</div>
+      <div class="hint">${hintHTML(a)}</div>
+    </div>`;
+  el.querySelector(".fav").addEventListener("click", e => { e.stopPropagation(); toggleFav(a.id); });
+  el.addEventListener("click", e => { if (e.target.closest(".fav")) return; openDetail(a); });
+  el.addEventListener("keydown", e => {
+    if ((e.key === "Enter" || e.key === " ") && e.target === el){ e.preventDefault(); openDetail(a); }
+  });
+  return el;
+}
+function render(){
+  if (!apps.length) return;
+  renderTabs();
+  renderDevChips();
+  renderStrips();
+  const list = filtered(), grid = $("grid");
+  grid.innerHTML = "";
+  list.forEach(a => grid.appendChild(cardEl(a)));
+  $("count").textContent = `앱 ${list.length}개${list.length !== apps.length ? ` / 전체 ${apps.length}개` : ""}`;
+  $("empty").hidden = list.length > 0;
+  $("grid").hidden = list.length === 0;
+}
+$("search").addEventListener("input", e => {
+  query = e.target.value.trim().toLowerCase();
+  $("clearSearch").hidden = !e.target.value;
+  render();
+});
+$("clearSearch").addEventListener("click", () => { $("search").value = ""; query = ""; $("clearSearch").hidden = true; render(); $("search").focus(); });
+
+/* ---------- detail modal ---------- */
+function syncDetailFav(){
+  if (!currentApp) return;
+  const fav = isFav(currentApp.id);
+  const b = $("dFav");
+  b.textContent = fav ? "★" : "☆";
+  b.classList.toggle("on", fav);
+  b.setAttribute("aria-pressed", String(fav));
+  b.setAttribute("aria-label", fav ? "즐겨찾기 해제" : "즐겨찾기 추가");
+}
+function openDetail(a){
+  currentApp = a;
+  pushRecent(a.id);
+  $("dIcon").textContent = a.icon || "📦";
+  $("dIcon").style.background = `${a.color}1f`;
+  $("dName").textContent = a.name;
+  $("dMeta").textContent = `버전 ${a.version || "-"} · ${a.updated || "-"} 업데이트`;
+  $("dBadges").innerHTML = badgesHTML(a);
+  $("dDesc").textContent = a.description || a.short || "";
+  if (a.tip){ $("dTip").hidden = false; $("dTipText").textContent = a.tip; } else { $("dTip").hidden = true; }
+  syncDetailFav();
   const links = $("dLinks"); links.innerHTML = "";
-  if (app.links && app.links.length){
-    app.links.forEach(l => {
-      const a = document.createElement("a");
-      a.href = l.url; a.target = "_blank"; a.rel = "noopener";
-      a.textContent = l.label; if (l.primary) a.className = "primary";
-      links.appendChild(a);
-    });
-  } else {
-    links.innerHTML = `<div class="nolink">아직 준비 중이에요. 조금만 기다려 주세요.</div>`;
-  }
+  (a.links || []).forEach(l => {
+    const el = document.createElement("a");
+    el.href = l.url; el.target = "_blank"; el.rel = "noopener noreferrer";
+    el.className = `${l.type || ""}${l.primary ? " primary" : ""}`;
+    el.textContent = l.label;
+    el.addEventListener("click", () => { pushRecent(a.id); });
+    links.appendChild(el);
+  });
+  const prim = (a.links || []).find(l => l.primary) || (a.links || [])[0] || null;
+  $("dCopy").disabled = !prim; $("dOpen").disabled = !prim;
   $("detail").showModal();
 }
+$("dFav").addEventListener("click", () => { if (currentApp) toggleFav(currentApp.id); });
+$("dCopy").addEventListener("click", async () => {
+  if (!currentApp) return;
+  const prim = (currentApp.links || []).find(l => l.primary) || (currentApp.links || [])[0];
+  if (!prim) return;
+  try { await navigator.clipboard.writeText(prim.url); toast("🔗 링크를 복사했어요"); }
+  catch {
+    const ta = document.createElement("textarea"); ta.value = prim.url; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast("🔗 링크를 복사했어요"); } catch { toast("복사하지 못했어요"); }
+    ta.remove();
+  }
+});
+$("dOpen").addEventListener("click", () => {
+  if (!currentApp) return;
+  const prim = (currentApp.links || []).find(l => l.primary) || (currentApp.links || [])[0];
+  if (prim) window.open(prim.url, "_blank", "noopener");
+});
 $("closeBtn").addEventListener("click", () => $("detail").close());
 $("detail").addEventListener("click", e => { if (e.target === $("detail")) $("detail").close(); });
+$("detail").addEventListener("close", () => { currentApp = null; renderStrips(); });
 
-function showApps(data){
-  if (data.platform){
-    $("platformName").textContent = data.platform.name;
-    $("platformSub").textContent = data.platform.subtitle;
-    document.title = data.platform.name;
+/* ---------- settings modal ---------- */
+function renderFavManage(){
+  const box = $("favManage"); if (!box) return;
+  box.innerHTML = "";
+  const favApps = favs.map(id => apps.find(a => a.id === id)).filter(Boolean);
+  if (!favApps.length){
+    const p = document.createElement("p"); p.className = "muted"; p.style.margin = "0";
+    p.textContent = "아직 즐겨찾기한 앱이 없어요. 카드 오른쪽 ☆를 눌러 추가해 보세요.";
+    box.appendChild(p); return;
   }
-  apps = data.apps || [];
-  $("pinGate").hidden = true;
-  $("appRoot").hidden = false;
-  render();
+  favApps.forEach(a => {
+    const row = document.createElement("div"); row.className = "fav-row";
+    row.innerHTML = `<span class="fi" style="background:${esc(a.color)}1f">${esc(a.icon || "📦")}</span><span class="fn">${esc(a.name)}</span>`;
+    const rm = document.createElement("button"); rm.type = "button"; rm.textContent = "빼기";
+    rm.addEventListener("click", () => toggleFav(a.id));
+    row.appendChild(rm); box.appendChild(row);
+  });
 }
+$("settingsBtn").addEventListener("click", () => { renderFavManage(); syncSegs(); $("settings").showModal(); });
+$("settingsClose").addEventListener("click", () => $("settings").close());
+$("settings").addEventListener("click", e => { if (e.target === $("settings")) $("settings").close(); });
+$("clearRecent").addEventListener("click", () => { recent = []; saveRecent(); renderStrips(); toast("최근 본 앱 기록을 지웠어요"); });
+$("setRememberPin").addEventListener("change", e => {
+  settings.remember = e.target.checked; saveSettings();
+  if (settings.remember){
+    if (currentPin) { localStorage.setItem(LS.pin, currentPin); toast("이 기기에서 PIN을 기억합니다"); }
+    else toast("다음에 PIN을 입력할 때 이 기기에 기억해요");
+  } else { localStorage.removeItem(LS.pin); toast("이 기기에 저장된 PIN을 지웠어요"); }
+});
+$("lockNow").addEventListener("click", () => {
+  localStorage.removeItem(LS.pin); settings.remember = false; saveSettings(); currentPin = "";
+  $("settings").close(); toast("잠금 설정을 지웠어요. 다시 PIN을 입력해 주세요");
+  setTimeout(() => location.reload(), 350);
+});
+$("setHardRefresh").addEventListener("click", async () => {
+  toast("캐시를 지우고 새로고침합니다…");
+  try { if ("caches" in window){ const keys = await caches.keys(); await Promise.all(keys.map(k => caches.delete(k))); } } catch {}
+  try { if ("serviceWorker" in navigator){ const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); } } catch {}
+  setTimeout(() => location.reload(), 250);
+});
+$("setCheckUpdate").addEventListener("click", () => checkForUpdate(true));
+
+/* ---------- PIN gate & decrypt ---------- */
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 async function decryptApps(enc, pin){
-  const base = await crypto.subtle.importKey(
-    "raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveKey"]);
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveKey"]);
   const key = await crypto.subtle.deriveKey(
-    { name: "PBKDF2", salt: unb64(enc.salt), iterations: enc.iterations, hash: "SHA-256" },
-    base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
-  const plain = await crypto.subtle.decrypt(
-    { name: "AES-GCM", iv: unb64(enc.iv) }, key, unb64(enc.data));
+    {name:"PBKDF2", salt: unb64(enc.salt), iterations: enc.iterations, hash:"SHA-256"},
+    base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  const plain = await crypto.subtle.decrypt({name:"AES-GCM", iv: unb64(enc.iv)}, key, unb64(enc.data));
   return JSON.parse(new TextDecoder().decode(plain));
 }
-let encData = null;
-async function tryPin(pin, { silent = false } = {}){
+let encData = null, pinVisible = false, keypadMode = true;
+function pinError(msg){
+  $("pinError").textContent = msg;
+  const c = $("pinCard"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake");
+}
+async function tryPin(pin, {silent = false} = {}){
   if (!pin) return false;
   $("pinBtn").disabled = true;
   try {
     const data = await decryptApps(encData, pin);
-    if ($("rememberPin").checked) localStorage.setItem("familyPin", pin);
+    currentPin = pin;
+    if ($("rememberPin").checked || settings.remember){
+      try { localStorage.setItem(LS.pin, pin); } catch {}
+      settings.remember = true; saveSettings();
+    }
     showApps(data);
     return true;
   } catch {
-    if (!silent) $("pinError").textContent = "PIN이 틀렸어요. 다시 입력해 주세요.";
+    if (!silent) pinError("PIN이 틀렸어요. 다시 입력해 주세요.");
     $("pinInput").value = "";
     return false;
   } finally { $("pinBtn").disabled = false; }
+}
+function setPinVisible(v){
+  pinVisible = v;
+  $("pinInput").type = v ? "text" : "password";
+  $("pinEye").textContent = v ? "🙈" : "👁️";
+  $("pinEye").setAttribute("aria-label", v ? "PIN 숨기기" : "PIN 보기");
+}
+function setKeypadMode(on){
+  keypadMode = on;
+  $("keypad").hidden = !on;
+  $("pinInput").setAttribute("inputmode", on ? "numeric" : "text");
+  $("kbdToggle").textContent = on ? "⌨️ 영문·숫자 키보드로 입력" : "🔢 숫자 키패드로 입력";
+  if (!on) $("pinInput").focus();
 }
 function setupPinGate(){
   $("pinGate").hidden = false;
   const pad = $("keypad");
   ["1","2","3","4","5","6","7","8","9","지우기","0","⌫"].forEach(k => {
-    const b = document.createElement("button");
-    b.type = "button"; b.textContent = k;
+    const b = document.createElement("button"); b.type = "button"; b.textContent = k;
+    if (k === "지우기") b.style.fontSize = "1rem";
     b.addEventListener("click", () => {
       const input = $("pinInput");
       if (k === "지우기") input.value = "";
@@ -294,51 +847,87 @@ function setupPinGate(){
     pad.appendChild(b);
   });
   $("pinBtn").addEventListener("click", () => tryPin($("pinInput").value));
-  $("pinInput").addEventListener("keydown", e => {
-    if (e.key === "Enter") tryPin($("pinInput").value);
+  $("pinInput").addEventListener("keydown", e => { if (e.key === "Enter") tryPin($("pinInput").value); });
+  $("pinInput").addEventListener("input", () => { $("pinError").textContent = ""; });
+  $("pinEye").addEventListener("click", () => setPinVisible(!pinVisible));
+  $("kbdToggle").addEventListener("click", () => setKeypadMode(!keypadMode));
+  $("rememberPin").checked = !!settings.remember;
+  const saved = localStorage.getItem(LS.pin);
+  if (saved){ $("rememberPin").checked = true; $("pinInput").value = saved; tryPin(saved, {silent:true}); }
+}
+function showApps(data){
+  if (data.platform){
+    $("platformName").textContent = data.platform.name;
+    document.title = data.platform.name;
+  }
+  apps = Array.isArray(data.apps) ? data.apps : [];
+  // 데이터에 처음 보는 분류가 있으면 탭을 덧붙인다
+  categories = CATEGORIES.slice();
+  apps.forEach(a => {
+    if (a.category && !categories.some(c => c.id === a.category)) categories.push({id:a.category, label:a.category, icon:"📦"});
   });
-  const saved = localStorage.getItem("familyPin");
-  if (saved){ $("rememberPin").checked = true; tryPin(saved, { silent: true }); }
+  const sub = (data.platform && data.platform.subtitle) ? data.platform.subtitle : "가족이 함께 쓰는 앱 모음";
+  $("platformSub").textContent = `${sub} · 앱 ${apps.length}개`;
+  $("pinGate").hidden = true;
+  $("appRoot").hidden = false;
+  applySettings();
+  render();
+  renderFavManage();
 }
 fetch("apps.enc.json")
   .then(r => { if (!r.ok) throw new Error("no-enc"); return r.json(); })
   .then(enc => { encData = enc; setupPinGate(); })
-  .catch(() => fetch("apps.json") // 로컬 개발 모드 (배포본에는 apps.json 없음)
+  .catch(() => fetch("apps.json") // 로컬 개발 모드 (배포본에는 평문 apps.json 없음)
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(showApps)
     .catch(() => {
       $("appRoot").hidden = false;
-      $("count").textContent = "앱 목록을 불러오지 못했어요. 새로고침해 주세요.";
+      $("count").textContent = "앱 목록을 불러오지 못했어요. 새로고침하거나 설정에서 '강제 새로고침'을 해 보세요.";
     }));
 
-// 설치 버튼 (안드로이드·윈도우 크롬/엣지)
+/* ---------- install banner ---------- */
 let deferredPrompt = null;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+function installDismissed(){ return localStorage.getItem(LS.installDismissed) === APP_VERSION; }
+function hideInstallBanner(){ $("installBanner").hidden = true; try{ localStorage.setItem(LS.installDismissed, APP_VERSION); }catch{} }
+$("installBannerClose").addEventListener("click", hideInstallBanner);
 window.addEventListener("beforeinstallprompt", e => {
-  e.preventDefault(); deferredPrompt = e; $("installBtn").style.display = "inline-block";
+  e.preventDefault(); deferredPrompt = e;
+  $("setInstallBtn").hidden = false;
+  if (!standalone && !installDismissed()){
+    $("installBannerText").textContent = "📲 이 앱 모음을 홈 화면에 설치해 두면 앱처럼 바로 열 수 있어요.";
+    $("installBannerBtn").hidden = false;
+    $("installBanner").hidden = false;
+  }
 });
-$("installBtn").addEventListener("click", async () => {
+async function doInstall(){
   if (!deferredPrompt) return;
   deferredPrompt.prompt();
-  await deferredPrompt.userChoice;
-  deferredPrompt = null; $("installBtn").style.display = "none";
-});
-window.addEventListener("appinstalled", () => { $("installBtn").style.display = "none"; });
-// iOS는 설치 프롬프트가 없어 안내 문구를 보여준다 (이미 홈 화면 앱이면 숨김)
-const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-if (isIOS && !standalone) $("iosHint").style.display = "block";
+  try { await deferredPrompt.userChoice; } catch {}
+  deferredPrompt = null;
+  $("installBannerBtn").hidden = true; $("setInstallBtn").hidden = true;
+  $("installBanner").hidden = true;
+}
+$("installBannerBtn").addEventListener("click", doInstall);
+$("setInstallBtn").addEventListener("click", doInstall);
+window.addEventListener("appinstalled", () => { $("installBanner").hidden = true; $("setInstallBtn").hidden = true; toast("홈 화면에 설치했어요 🎉"); });
+if (isIOS && !standalone && !installDismissed()){
+  $("installBannerText").textContent = "📱 아이폰·아이패드는 아래 공유 버튼 → “홈 화면에 추가”를 누르면 앱처럼 설치돼요.";
+  $("installBannerBtn").hidden = true;
+  $("installBanner").hidden = false;
+}
 
-// ---- 업데이트: 자동 확인 + 업데이트 버튼 ----
-const APP_VERSION = "v1.1";
-$("versionLabel").textContent = "버전 " + APP_VERSION;
+/* ---------- update check (service worker) ---------- */
+$("setVersion").textContent = APP_VERSION;
 let swRegistration = null, reloadingForUpdate = false;
-function setUpdateStatus(msg){ $("updateStatus").textContent = msg; }
-function showUpdateBanner(){ $("updateBanner").style.display = "block"; }
+function setUpdateStatus(msg){ $("setUpdateStatus").textContent = msg; }
+function showUpdateBanner(){ $("updateBanner").hidden = false; }
 function applyUpdate(){
   const waiting = swRegistration && swRegistration.waiting;
   if (waiting){
-    setUpdateStatus("업데이트 적용 중…");
-    waiting.postMessage({ type: "SKIP_WAITING" });
+    setUpdateStatus("업데이트 적용 중…"); toast("업데이트를 적용합니다…");
+    waiting.postMessage({type:"SKIP_WAITING"});
   } else {
     location.reload();
   }
@@ -346,13 +935,12 @@ function applyUpdate(){
 $("applyUpdateBtn").addEventListener("click", applyUpdate);
 async function checkForUpdate(manual){
   if (!swRegistration){
-    if (manual) setUpdateStatus("이 브라우저에서는 자동 업데이트를 쓸 수 없어요.");
+    if (manual) { setUpdateStatus("이 브라우저에서는 자동 업데이트를 쓸 수 없어요."); toast("업데이트를 확인할 수 없어요"); }
     return;
   }
-  if (manual){ $("updateBtn").disabled = true; setUpdateStatus("확인 중…"); }
+  if (manual){ $("topUpdateBtn").disabled = true; setUpdateStatus("확인 중…"); }
   try {
     await swRegistration.update();
-    // 설치 중인 새 버전이 있으면 끝날 때까지 기다린다
     const installing = swRegistration.installing;
     if (installing){
       await new Promise(resolve => {
@@ -363,42 +951,37 @@ async function checkForUpdate(manual){
     }
     if (swRegistration.waiting){
       showUpdateBanner();
-      if (manual) applyUpdate();
-      else setUpdateStatus("새 버전이 있어요. 위 버튼으로 업데이트하세요.");
+      setUpdateStatus("새 버전이 준비됐어요.");
+      if (manual) applyUpdate(); else toast("✨ 새 버전이 준비됐어요");
     } else if (manual){
-      setUpdateStatus("최신 버전입니다 (" + APP_VERSION + ")");
+      setUpdateStatus(`최신 버전입니다 (${APP_VERSION})`);
+      toast(`최신 버전이에요 (${APP_VERSION})`);
     }
   } catch {
-    if (manual) setUpdateStatus("확인하지 못했어요. 인터넷 연결을 확인해 주세요.");
-  } finally { $("updateBtn").disabled = false; }
+    if (manual){ setUpdateStatus("확인하지 못했어요. 인터넷 연결을 확인해 주세요."); toast("업데이트 확인에 실패했어요"); }
+  } finally { $("topUpdateBtn").disabled = false; }
 }
-$("updateBtn").addEventListener("click", () => checkForUpdate(true));
+$("topUpdateBtn").addEventListener("click", () => checkForUpdate(true));
 if ("serviceWorker" in navigator){
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (reloadingForUpdate) return;
-    reloadingForUpdate = true;
-    location.reload();
+    reloadingForUpdate = true; location.reload();
   });
   navigator.serviceWorker.register("sw.js").then(reg => {
     swRegistration = reg;
     if (reg.waiting && navigator.serviceWorker.controller) showUpdateBanner();
     reg.addEventListener("updatefound", () => {
-      const nw = reg.installing;
-      if (!nw) return;
+      const nw = reg.installing; if (!nw) return;
       nw.addEventListener("statechange", () => {
-        if (nw.state === "installed" && navigator.serviceWorker.controller){
-          showUpdateBanner();
-          setUpdateStatus("새 버전이 있어요. 위 버튼으로 업데이트하세요.");
-        }
+        if (nw.state === "installed" && navigator.serviceWorker.controller) showUpdateBanner();
       });
     });
     checkForUpdate(false);
-  }).catch(()=>{});
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") checkForUpdate(false);
-  });
+  }).catch(() => {});
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkForUpdate(false); });
   setInterval(() => checkForUpdate(false), 60 * 60 * 1000);
 }
+applySettings();
 </script>
 </body>
 </html>
